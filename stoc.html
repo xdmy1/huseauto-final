@@ -385,7 +385,7 @@
                 quantity: 15,
                 picture: '',
                 inCatalog: true,
-                price: 4200
+                price: 4500
             },
             {
                 id: 'TOY001', 
@@ -397,7 +397,7 @@
                 quantity: 8,
                 picture: '',
                 inCatalog: true,
-                price: 4200
+                price: 4500
             },
             {
                 id: 'BMW001',
@@ -409,7 +409,7 @@
                 quantity: 3,
                 picture: '',
                 inCatalog: true,
-                price: 4200
+                price: 4500
             }
         ];
         
@@ -489,17 +489,9 @@
             return isBrandInCatalog(brand);
         }
 
-        // Calculate product price
+        // Calculate product price: flat 4500 lei for every stock item
         function calculateProductPrice(product) {
-            // Check if brand exists in catalog
-            if (isBrandInCatalog(product.brand)) {
-                // Brand is in catalog, get price based on product type
-                const catalogPrice = getProductTypePrice(product.name);
-                return catalogPrice || 4200;
-            } else {
-                // Brand not in catalog: always 4500
-                return 4500;
-            }
+            return 4500;
         }
 
 
@@ -629,7 +621,7 @@
                     quantity: 15,
                     picture: '',
                     inCatalog: true,
-                    price: 4200
+                    price: 4500
                 },
                 {
                     id: 'DEMO002', 
@@ -641,7 +633,7 @@
                     quantity: 8,
                     picture: '',
                     inCatalog: true,
-                    price: 4200
+                    price: 4500
                 },
                 {
                     id: 'DEMO003',
@@ -653,7 +645,7 @@
                     quantity: 3,
                     picture: '',
                     inCatalog: true,
-                    price: 4200
+                    price: 4500
                 },
                 {
                     id: 'DEMO004',
@@ -665,7 +657,7 @@
                     quantity: 0,
                     picture: '',
                     inCatalog: true,
-                    price: 4200
+                    price: 4500
                 },
                 {
                     id: 'DEMO005',

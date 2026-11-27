@@ -3678,17 +3678,6 @@
       "description": "Huse auto din eco piele romb, culoare negru tesetura rosie. Calitate premium, rezistente la uzura."
     },
     {
-      "id": 74,
-      "groupId": "premium",
-      "title": "Nappa",
-      "code": "NAP01",
-      "color": "Negru",
-      "price": 5300,
-      "basePrice": 5300,
-      "image": "assets/catalogmasini/Nappa/nappa_negru_fata.jpg",
-      "description": "Huse auto din piele Nappa, culoare negru. Calitate premium, rezistente la uzura."
-    },
-    {
       "id": 75,
       "groupId": "premium",
       "title": "Eco Piele + Velur",
