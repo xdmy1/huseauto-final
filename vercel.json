@@ -1,13 +1,18 @@
 {
   "buildCommand": "echo 'No build needed for static site'",
   "outputDirectory": ".",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "functions": {
     "api/stock.js": {
       "maxDuration": 60
     },
     "api/image.js": {
       "maxDuration": 10
+    },
+    "api/stock-tree.js": {
+      "maxDuration": 60
     }
   }
 }
