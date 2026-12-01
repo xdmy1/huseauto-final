@@ -554,7 +554,7 @@
             }
             const mat = matInfo(state.mat);
             const inStock = new Map((v.s[mat.k] || []).map(([ci, qty, code]) => [ci, { qty, code }]));
-            if (state.color == null || !inStock.has(state.color)) state.color = inStock.size ? [...inStock.keys()][0] : null;
+            if (state.color == null || !inStock.has(state.color)) state.color = inStock.size ? Math.min(...inStock.keys()) : null;
 
             $('coverTitle').innerHTML = `<div class="flex items-center gap-3"><span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
                 <div class="min-w-0"><div class="font-black text-xl leading-tight">${esc(b.n)} ${esc(m.n)} <span class="text-slate-400 font-bold">· ${esc(v.y)}</span></div>
@@ -580,7 +580,7 @@
             let tiles;
             if (mat.shared) {
                 // the feed has one photo for every colour of this material
-                tiles = inStock.size ? [{ ci: [...inStock.keys()][0], pic: mat.c[0], ok: true }] : [{ ci: -1, pic: mat.c[0], ok: false }];
+                tiles = inStock.size ? [{ ci: Math.min(...inStock.keys()), pic: mat.c[0], ok: true }] : [{ ci: -1, pic: mat.c[0], ok: false }];
                 $('colorNote').textContent = inStock.size ? `${plural(inStock.size, 'culoare', 'culori')} în stoc. Culoarea exactă o stabilim pe WhatsApp.` : '';
             } else {
                 tiles = mat.c.map((pic, ci) => ({ ci, pic, ok: inStock.has(ci) }));
