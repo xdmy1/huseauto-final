@@ -188,11 +188,13 @@
         .tile { position: relative; aspect-ratio: 1 / 1; border-radius: .8rem; border: 1px solid #e2e8f0; background: #fff; overflow: hidden; padding: .25rem;
             transition: border-color .15s, box-shadow .15s, transform .15s var(--ease-out); }
         .tile img { width: 100%; height: 100%; object-fit: contain; }
-        .tile.no { cursor: not-allowed; background: #f8fafc; }
-        .tile.no img { filter: grayscale(1); opacity: .3; }
-        .tile.ok { cursor: pointer; }
-        @media (hover: hover) { .tile.ok:hover { border-color: var(--accent); } }
-        .tile.ok:active { transform: scale(.96); }
+        .tile { cursor: pointer; }
+        .tile.no { background: #f8fafc; }
+        .tile.no img { filter: grayscale(1); opacity: .3; transition: opacity .15s, filter .15s; }
+        .tile.no.sel img { filter: none; opacity: 1; }
+        @media (hover: hover) { .tile:hover { border-color: var(--accent); } .tile.no:hover img { opacity: .6; } }
+        .tile:active { transform: scale(.96); }
+        .mat .price.ask { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
         .tile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
         .tile .dot { position: absolute; top: .35rem; right: .35rem; width: .55rem; height: .55rem; border-radius: 999px; background: #22c55e; box-shadow: 0 0 0 2px #fff; }
 
@@ -502,7 +504,7 @@
                                 <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Culoare</h2>
                                 <div class="flex items-center gap-3 text-xs text-slate-500">
                                     <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500"></span>în stoc</span>
-                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-300"></span>nu e în stoc</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-300"></span>solicită preț</span>
                                 </div>
                             </div>
                             <div id="colorGrid" class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5 gap-2"></div>
@@ -1098,7 +1100,11 @@
             }
             const mat = matInfo(state.mat);
             const inStock = new Map((v.s[mat.k] || []).map(([ci, qty, code]) => [ci, { qty, code }]));
-            if (state.color == null || !inStock.has(state.color)) state.color = inStock.size ? Math.min(...inStock.keys()) : null;
+            // any colour can be picked: in stock -> order, not in stock -> ask for a price
+            const paletteSize = mat.shared ? 1 : mat.c.length;
+            if (state.color == null || mat.shared || state.color >= paletteSize) {
+                state.color = inStock.size ? Math.min(...inStock.keys()) : 0;
+            }
 
             $('coverTitle').innerHTML = `<div class="flex items-center gap-3"><span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
                 <div class="min-w-0"><div class="font-black text-xl leading-tight">${esc(b.n)} ${esc(m.n)} <span class="text-slate-400 font-bold">· ${esc(v.y)}</span></div>
@@ -1111,9 +1117,9 @@
                     <span class="radio"></span>
                     <span class="min-w-0 flex-1 text-left">
                         <span class="block font-bold text-slate-900 leading-tight">${esc(x.n)}</span>
-                        <span class="block text-xs ${n ? 'text-green-700' : 'text-slate-400'} mt-0.5">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'nimic în stoc'}</span>
+                        <span class="block text-xs ${n ? 'text-green-700' : 'text-slate-400'} mt-0.5">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'la comandă'}</span>
                     </span>
-                    <span class="price">${price(PRICE)}</span>
+                    <span class="price ${n ? '' : 'ask'}">${n ? price(PRICE) : 'Solicită preț'}</span>
                 </button>`;
             }).join('');
             $('materialList').querySelectorAll('[data-mat]').forEach((el) => el.addEventListener('click', () => {
@@ -1124,21 +1130,21 @@
             let tiles;
             if (mat.shared) {
                 // the feed has one photo for every colour of this material
-                tiles = inStock.size ? [{ ci: Math.min(...inStock.keys()), pic: mat.c[0], ok: true }] : [{ ci: -1, pic: mat.c[0], ok: false }];
+                tiles = inStock.size ? [{ ci: Math.min(...inStock.keys()), pic: mat.c[0], ok: true }] : [{ ci: 0, pic: mat.c[0], ok: false }];
                 $('colorNote').textContent = inStock.size ? `${plural(inStock.size, 'culoare', 'culori')} în stoc. Culoarea exactă o stabilim pe WhatsApp.` : '';
             } else {
                 tiles = mat.c.map((pic, ci) => ({ ci, pic, ok: inStock.has(ci) }));
-                $('colorNote').textContent = inStock.size ? '' : 'Pentru această mașină nu avem acum în stoc acest material. Alege alt material sau scrie-ne.';
+                $('colorNote').textContent = inStock.size ? '' : 'Acest material nu e în stoc pentru mașina ta. Alege culoarea și solicită prețul.';
             }
             $('colorGrid').innerHTML = tiles.map((t) => {
-                const sel = t.ok && t.ci === state.color;
-                return `<button type="button" class="tile ${t.ok ? 'ok' : 'no'} ${sel ? 'sel' : ''}" data-ci="${t.ci}" ${t.ok ? '' : 'disabled aria-disabled="true"'}
-                    title="${t.ok ? 'În stoc' : 'Nu e în stoc'}" aria-label="Culoarea ${t.ci + 1}${t.ok ? ', în stoc' : ', nu e în stoc'}">
+                const sel = t.ci === state.color;
+                return `<button type="button" class="tile ${t.ok ? 'ok' : 'no'} ${sel ? 'sel' : ''}" data-ci="${t.ci}"
+                    title="${t.ok ? 'În stoc' : 'Solicită preț'}" aria-label="Culoarea ${t.ci + 1}${t.ok ? ', în stoc' : ', solicită preț'}">
                     ${t.pic ? `<img src="${esc(thumb(t.pic))}" data-full="${esc(t.pic)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full">` : ''}
                     ${t.ok ? '<span class="dot"></span>' : ''}
                 </button>`;
             }).join('');
-            $('colorGrid').querySelectorAll('.tile.ok').forEach((el) => el.addEventListener('click', () => {
+            $('colorGrid').querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
                 state.color = +el.dataset.ci; renderCover(b, m, v);
             }));
 
@@ -1147,7 +1153,6 @@
             const photo = mat.shared ? mat.c[0] : (state.color != null ? mat.c[state.color] : mat.c[0]);
             const img = $('bigPhoto');
             if (img.getAttribute('src') !== photo) { img.classList.remove('loaded'); img.onload = () => img.classList.add('loaded'); img.src = photo; }
-            img.classList.toggle('grey', !pick);
 
             if (pick) {
                 const msg = `Bună ziua! Vreau huse din stoc:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}\nCod: ${pick.code}\nPreț: ${PRICE} lei\nPoza: ${photo}`;
@@ -1163,13 +1168,16 @@
                     <p class="text-xs text-slate-500 mt-3">Livrare din stocul furnizorului: 3–4 săptămâni.</p>
                 </div>`;
             } else {
-                const msg = `Bună ziua! Caut huse pentru ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}. Material: ${mat.n}.`;
+                const msg = `Bună ziua! Vreau să aflu prețul pentru huse:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}${mat.shared ? '' : '\nCuloarea: ' + photo}`;
                 $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
-                    <div class="font-bold text-slate-900">${esc(mat.n)}: nu e în stoc acum</div>
-                    <p class="text-sm text-slate-600 mt-1">Le putem confecționa la comandă în 3–6 săptămâni.</p>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0"><div class="font-bold text-slate-900">${esc(mat.n)}</div>
+                        <div class="text-sm text-slate-500">La comandă, 3–6 săptămâni</div></div>
+                        <div class="text-lg font-black text-[#F7941E] shrink-0">Solicită preț</div>
+                    </div>
                     <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer"
-                       class="mt-4 flex items-center justify-center w-full py-3 rounded-xl border-2 border-[#F7941E] text-[#F7941E] font-bold hover:bg-orange-50 transition">
-                       Întreabă pe WhatsApp</a>
+                       class="mt-4 flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#F7941E] text-white font-bold hover:opacity-90 active:scale-[.98] transition">
+                       Solicită preț pe WhatsApp</a>
                 </div>`;
             }
         }
