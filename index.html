@@ -478,12 +478,8 @@
                 <p id="modelEmpty" class="hidden text-center text-slate-500 py-10">Niciun model găsit.</p>
             </div>
 
-            <!-- Step 3: years / version -->
-            <div id="stepYears" class="step hidden">
-                <div id="yearsList" class="max-w-3xl mx-auto space-y-3"></div>
-            </div>
 
-            <!-- Step 4: material + colour -->
+            <!-- Step 3: material + colour -->
             <div id="stepCover" class="step hidden">
                 <div id="coverTitle" class="max-w-6xl mx-auto mb-6"></div>
                 <!-- phone: photo, material, colour, order button; desktop: photo + order left, pickers right -->
@@ -992,24 +988,21 @@
             const m = findModel(b, state.model);
             const v = findVariant(m, state.variant);
             if (!b) { state.brand = state.model = state.variant = null; }
-            else if (!m) { state.model = state.variant = null; }
-            else if (!v) { state.variant = null; }
+            else if (!m || !v) { state.model = state.variant = null; }
 
             renderSteps(b, m, v);
             if (!b) { $('stepLead').textContent = 'Alege marca mașinii'; renderBrands(); show('stepBrand'); }
-            else if (!m) { $('stepLead').textContent = 'Alege modelul'; renderModels(b); show('stepModel'); }
-            else if (!v) { $('stepLead').textContent = 'Alege anii de fabricație'; renderYears(b, m); show('stepYears'); }
+            else if (!m || !v) { $('stepLead').textContent = 'Alege modelul și anii'; renderModels(b); show('stepModel'); }
             else { $('stepLead').textContent = 'Alege materialul și culoarea'; renderCover(b, m, v); show('stepCover'); }
         }
 
         function renderSteps(b, m, v) {
             const steps = [
                 { n: 1, label: b ? b.n : 'Marca', done: !!b, click: () => go({ brand: null, model: null, variant: null }) },
-                { n: 2, label: m ? m.n : 'Model', done: !!m, click: b ? () => go({ model: null, variant: null }) : null },
-                { n: 3, label: v ? v.y : 'Anii', done: !!v, click: m && m.v.length > 1 ? () => go({ variant: null }) : null },
-                { n: 4, label: 'Husa', done: false, click: null },
+                { n: 2, label: m && v ? `${m.n} · ${v.y}` : 'Model și anii', done: !!(m && v), click: b ? () => go({ model: null, variant: null }) : null },
+                { n: 3, label: 'Husa', done: false, click: null },
             ];
-            const current = !b ? 1 : !m ? 2 : !v ? 3 : 4;
+            const current = !b ? 1 : !(m && v) ? 2 : 3;
             $('steps').innerHTML = steps.map((s, i) => {
                 const isCur = s.n === current;
                 const can = s.click && s.n < current;
@@ -1051,44 +1044,25 @@
                 el.addEventListener('click', () => go({ brand: el.dataset.brand, model: null, variant: null })));
         }
 
+        // every supplier entry is its own card (model + years), so the count matches the supplier's list
         function renderModels(b) {
+            const all = b.m.flatMap((m) => m.v.map((v) => ({ m, v })));
             $('modelBrandBadge').innerHTML = `<span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
-                <div><div class="font-black text-xl">${esc(b.n)}</div><div class="text-sm text-slate-500">${plural(b.m.length, 'model', 'modele')}</div></div>`;
+                <div><div class="font-black text-xl">${esc(b.n)}</div><div class="text-sm text-slate-500">${plural(all.length, 'model', 'modele')}</div></div>`;
             const q = $('modelSearch').value.trim().toLowerCase();
-            const list = b.m.filter((m) => !q || m.n.toLowerCase().includes(q));
+            const list = all.filter(({ m, v }) => !q || `${m.n} ${v.y} ${v.d} ${v.o}`.toLowerCase().includes(q));
             $('modelEmpty').classList.toggle('hidden', list.length > 0);
-            $('modelGrid').innerHTML = list.map((m) => {
-                const n = modelColors(m);
-                const years = m.v.map((v) => v.f).filter(Boolean);
-                const span = years.length ? `${Math.min(...years)}${Math.max(...years) !== Math.min(...years) ? '–' + Math.max(...years) : ''}` : '';
-                return `<button type="button" class="choice ${n ? '' : 'is-empty'}" data-model="${esc(m.n)}">
+            $('modelGrid').innerHTML = list.map(({ m, v }) => {
+                const n = variantColors(v);
+                return `<button type="button" class="choice ${n ? '' : 'is-empty'}" data-model="${esc(m.n)}" data-v="${esc(v.id)}">
                     <span class="font-bold text-slate-900 text-base leading-tight">${esc(m.n)}</span>
-                    <span class="text-xs text-slate-500 mt-1">${span ? 'din ' + span + ' · ' : ''}${plural(m.v.length, 'versiune', 'versiuni')}</span>
+                    <span class="text-sm font-semibold text-slate-700 mt-1">${esc(v.y)}</span>
+                    ${v.d ? `<span class="text-xs text-slate-500 mt-0.5">${esc(v.d)}</span>` : ''}
                     <span class="badge ${n ? 'ok' : 'no'} mt-2">${n ? 'în stoc' : 'nu e în stoc'}</span>
                 </button>`;
             }).join('');
-            $('modelGrid').querySelectorAll('[data-model]').forEach((el) => el.addEventListener('click', () => {
-                const m = findModel(b, el.dataset.model);
-                // one version only -> skip the years step
-                go({ model: m.n, variant: m.v.length === 1 ? m.v[0].id : null });
-            }));
-        }
-
-        function renderYears(b, m) {
-            $('yearsList').innerHTML = `<div class="flex items-center gap-3 mb-5"><span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
-                <div class="font-black text-xl">${esc(b.n)} ${esc(m.n)}</div></div>` +
-                m.v.map((v) => {
-                    const n = variantColors(v);
-                    return `<button type="button" class="row-choice ${n ? '' : 'is-empty'}" data-v="${esc(v.id)}">
-                        <span class="min-w-0 text-left">
-                            <span class="block font-black text-lg text-slate-900">${esc(v.y)}</span>
-                            ${v.d ? `<span class="block text-sm text-slate-700 mt-0.5">${esc(v.d)}</span>` : ''}
-                            <span class="block text-xs text-slate-400 mt-1 truncate" title="${esc(v.o)}">${esc(v.o)}</span>
-                        </span>
-                        <span class="badge ${n ? 'ok' : 'no'} shrink-0">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'nu e în stoc'}</span>
-                    </button>`;
-                }).join('');
-            $('yearsList').querySelectorAll('[data-v]').forEach((el) => el.addEventListener('click', () => go({ variant: el.dataset.v })));
+            $('modelGrid').querySelectorAll('[data-v]').forEach((el) => el.addEventListener('click', () =>
+                go({ model: el.dataset.model, variant: el.dataset.v })));
         }
 
         function renderCover(b, m, v) {
