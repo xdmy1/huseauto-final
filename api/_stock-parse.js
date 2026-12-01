@@ -8,12 +8,12 @@ const MATERIALS = {
   a: 'Alcantara',
   ar: 'Alcantara Romb',
   v: 'Eco piele + Velur',
-  n: 'Nappa',
   lm: 'Modul turnat (eco piele)',
   lma: 'Modul turnat (alcantara)',
   u: 'Universale',
 };
-const MATERIAL_ORDER = ['e', 'r', 'a', 'ar', 'v', 'n', 'lm', 'lma', 'u'];
+// Nappa (vendor suffix 'n') is not sold: offers with materials missing here are skipped
+const MATERIAL_ORDER = ['e', 'r', 'a', 'ar', 'v', 'lm', 'lma', 'u'];
 
 const BRAND_NAMES = {
   AUDI: 'Audi', BELGEE: 'Belgee', BMW: 'BMW', BRILLIANCE: 'Brilliance', BYD: 'BYD',
