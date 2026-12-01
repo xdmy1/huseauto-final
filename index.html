@@ -118,6 +118,92 @@
             background-image: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg opacity='0.1'%3E%3Cpath d='M0 10 L20 5 L40 10 L60 5 L80 10 L100 5' stroke='%23ffffff' stroke-width='2' fill='none'/%3E%3C/g%3E%3C/svg%3E");
             background-repeat: repeat;
         }
+
+        /* ---- live stock picker ---- */
+        :root { --accent: #F7941E; --ease-out: cubic-bezier(.23, 1, .32, 1); }
+
+        /* steps */
+        .step-pill { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .8rem .4rem .45rem; border-radius: 999px;
+            border: 1px solid #e2e8f0; color: #94a3b8; background: #fff; transition: border-color .2s, color .2s, background-color .2s; }
+        .step-pill .num { width: 1.4rem; height: 1.4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: .75rem; font-weight: 700; background: #f1f5f9; color: #94a3b8; flex-shrink: 0; }
+        .step-pill.done { color: #0f172a; border-color: #cbd5e1; }
+        .step-pill.done .num { background: #0f172a; color: #fff; }
+        .step-pill.done:not(:disabled) { cursor: pointer; }
+        .step-pill.cur { color: #0f172a; border-color: var(--accent); font-weight: 700; }
+        .step-pill.cur .num { background: var(--accent); color: #fff; }
+        @media (hover: hover) { .step-pill.done:not(:disabled):hover { background: #f8fafc; border-color: #94a3b8; } }
+
+        @media (max-width: 639px) {
+            #steps { gap: .3rem; flex-wrap: nowrap; }
+            #steps > span { display: none; }
+            .step-pill { padding: .3rem .55rem .3rem .3rem; gap: .3rem; font-size: .8rem; min-width: 0; }
+            .step-pill .num { width: 1.2rem; height: 1.2rem; font-size: .68rem; }
+        }
+        .step-in { animation: stepIn .32s var(--ease-out); }
+        @keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        /* brand circles — same look as the Mașini page */
+        .brand-cell { display: flex; flex-direction: column; align-items: center; gap: .6rem; width: 100%; }
+        .brand-circle { width: 6rem; height: 6rem; border-radius: 999px; background: #fff; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); transition: transform .2s var(--ease-out), box-shadow .2s; }
+        @media (min-width: 768px) { .brand-circle { width: 10rem; height: 10rem; } }
+        @media (min-width: 1024px) { .brand-circle { width: 11rem; height: 11rem; } }
+        .brand-circle.sm { width: 3rem; height: 3rem; flex-shrink: 0; box-shadow: 0 1px 4px rgb(0 0 0 / .12); }
+        .brand-circle.is-empty { opacity: .55; }
+        .brand-word { font-weight: 800; font-size: .8rem; text-align: center; line-height: 1.1; padding: 0 .5rem; color: #0f172a; letter-spacing: .01em; }
+        @media (min-width: 768px) { .brand-word { font-size: 1.15rem; } }
+        .brand-name { font-size: .8rem; color: #64748b; text-align: center; line-height: 1.2; }
+        @media (hover: hover) { .brand-cell:hover .brand-circle { transform: scale(1.05); box-shadow: 0 0 0 2px var(--accent), 0 10px 15px -3px rgb(0 0 0 / .1); } }
+        .brand-cell:active .brand-circle { transform: scale(.97); }
+
+        /* model + years choices */
+        .choice { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: .9rem 1rem; border-radius: 1rem;
+            border: 1px solid #e2e8f0; background: #fff; transition: border-color .15s, box-shadow .15s, transform .15s var(--ease-out); }
+        .row-choice { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: 1rem 1.1rem; border-radius: 1rem;
+            border: 1px solid #e2e8f0; background: #fff; transition: border-color .15s, box-shadow .15s, transform .15s var(--ease-out); }
+        @media (hover: hover) { .choice:hover, .row-choice:hover { border-color: var(--accent); box-shadow: 0 6px 16px -8px rgb(247 148 30 / .45); } }
+        .choice:active, .row-choice:active { transform: scale(.985); }
+        .choice.is-empty, .row-choice.is-empty { background: #f8fafc; }
+        .badge { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 600; padding: .2rem .55rem; border-radius: 999px; white-space: nowrap; }
+        .badge.ok { background: #dcfce7; color: #166534; }
+        .badge.ok::before { content: ""; width: .4rem; height: .4rem; border-radius: 999px; background: #22c55e; }
+        .badge.no { background: #f1f5f9; color: #64748b; }
+
+        /* cover step */
+        .photo-frame { position: relative; aspect-ratio: 1 / 1; border-radius: 1.25rem; border: 1px solid #e2e8f0; background: #fff; overflow: hidden; padding: 1rem; }
+        #bigPhoto { opacity: 0; transition: opacity .25s, filter .25s; }
+        #bigPhoto.loaded { opacity: 1; }
+        #bigPhoto.grey { filter: grayscale(1); opacity: .35; }
+
+        .mat { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .7rem .8rem; border-radius: .9rem; border: 1px solid #e2e8f0; background: #fff;
+            transition: border-color .15s, background-color .15s; }
+        .mat .radio { width: 1.15rem; height: 1.15rem; border-radius: 999px; border: 2px solid #cbd5e1; flex-shrink: 0; transition: border-color .15s, box-shadow .15s; }
+        .mat.sel { border-color: var(--accent); background: #fff7ed; }
+        .mat.sel .radio { border-color: var(--accent); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 10px var(--accent); }
+        @media (hover: hover) { .mat:not(.sel):hover { border-color: #94a3b8; } }
+        .mat .price { font-size: .8rem; font-weight: 800; color: #fff; background: #0f172a; padding: .3rem .55rem; border-radius: .5rem; white-space: nowrap; }
+        .mat.sel .price { background: var(--accent); }
+
+        .tile { position: relative; aspect-ratio: 1 / 1; border-radius: .8rem; border: 1px solid #e2e8f0; background: #fff; overflow: hidden; padding: .25rem;
+            transition: border-color .15s, box-shadow .15s, transform .15s var(--ease-out); }
+        .tile img { width: 100%; height: 100%; object-fit: contain; }
+        .tile.no { cursor: not-allowed; background: #f8fafc; }
+        .tile.no img { filter: grayscale(1); opacity: .3; }
+        .tile.ok { cursor: pointer; }
+        @media (hover: hover) { .tile.ok:hover { border-color: var(--accent); } }
+        .tile.ok:active { transform: scale(.96); }
+        .tile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+        .tile .dot { position: absolute; top: .35rem; right: .35rem; width: .55rem; height: .55rem; border-radius: 999px; background: #22c55e; box-shadow: 0 0 0 2px #fff; }
+
+        .sk { width: 6rem; height: 6rem; border-radius: 999px; background: #f1f5f9; animation: pulse 1.6s ease-in-out infinite; }
+        @media (min-width: 768px) { .sk { width: 10rem; height: 10rem; } }
+        @keyframes pulse { 50% { opacity: .5; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .step-in, .sk { animation: none; }
+            .brand-circle, .choice, .row-choice, .tile { transition: none; }
+        }
     </style>
 </head>
 <body class="bg-white text-slate-800">
@@ -139,7 +225,6 @@
                     <a href="masini.html" class="text-slate-700 hover:text-slate-900 transition-colors">Mașini</a>
                     <a href="lucrari.html" class="text-slate-700 hover:text-slate-900 transition-colors">Lucrări</a>
                     <a href="despre.html" class="text-slate-700 hover:text-slate-900 transition-colors">Despre Noi</a>
-                    <a href="stoc.html" class="text-slate-700 hover:text-slate-900 transition-colors">Stoc Live</a>
                 </div>
 
                 <!-- Desktop Contact -->
@@ -170,7 +255,6 @@
                     <a href="masini.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Mașini</a>
                     <a href="lucrari.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Lucrări</a>
                     <a href="despre.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Despre Noi</a>
-                    <a href="stoc.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Stoc Live</a>
                     <div class="px-4 py-2 border-t border-slate-200 mt-2 pt-4">
                         <a href="tel:+37360607028" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                             <div class="w-8 h-8 bg-[#F7941E] rounded-full flex items-center justify-center">
@@ -337,22 +421,99 @@
             </div>
         </section>
 
-        <!-- Brand Selection -->
-        <section id="brandsSection" class="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
-            <div class="text-center mb-8">
-                <h2 class="text-xl md:text-2xl font-black mb-2">Alege masina pe care o doresti</h2>
-                <p class="text-sm md:text-base text-slate-600">
-                    <a href="masini.html" class="text-[#F7941E] hover:underline">Vezi toate →</a>
-                </p>
+        <!-- Brand Selection: live stock (brand -> model -> years -> material + colour) -->
+        <section id="brandsSection" class="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14 scroll-mt-16">
+          <div class="pb-6">
+            <div class="text-center">
+                <h2 class="text-xl md:text-2xl font-black mb-2">Alege mașina pe care o dorești</h2>
+                <p id="stepLead" class="text-sm md:text-base text-slate-600">Alege mașina și vezi ce huse sunt în stoc acum</p>
+                <div class="flex items-center justify-center gap-2 mt-4 text-sm text-slate-500">
+                    <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></span>
+                    <span id="liveLabel">Se încarcă stocul...</span>
+                </div>
             </div>
-            <div id="brandGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 md:gap-8 justify-items-center mx-auto max-w-5xl">
-                <!-- Brands will be populated by JavaScript -->
+
+            <!-- Steps -->
+            <nav id="steps" aria-label="Pași" class="mt-8 flex items-center justify-center gap-1.5 sm:gap-2 text-sm flex-wrap"></nav>
+          </div>
+          <div>
+            <!-- Loading -->
+            <div id="loadingState" class="py-10">
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6 md:gap-8 justify-items-center max-w-6xl mx-auto">
+                    <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+                    <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+                </div>
+                <p class="text-center text-slate-500 mt-8 text-sm" id="loadingText">Citim stocul de la furnizor...</p>
             </div>
-            <div class="text-center mt-8">
-                <button id="showMoreBrands" class="bg-[#F7941E] text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
-                    Vezi mai multe mărci
-                </button>
+
+            <!-- Error -->
+            <div id="errorState" class="hidden text-center py-12">
+                <div class="bg-red-50 border border-red-200 rounded-2xl p-8 max-w-md mx-auto">
+                    <h3 class="text-lg font-bold text-red-800 mb-2">Stocul nu s-a încărcat</h3>
+                    <p class="text-red-600 text-sm mb-5">Furnizorul nu răspunde acum. Încearcă din nou peste un minut sau scrie-ne pe WhatsApp.</p>
+                    <button id="retryBtn" class="px-5 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">Încearcă din nou</button>
+                </div>
             </div>
+
+            <!-- Step 1: brand -->
+            <div id="stepBrand" class="step hidden">
+                <div class="max-w-md mx-auto mb-8">
+                    <input id="brandSearch" type="search" placeholder="Caută marca..." autocomplete="off" enterkeyhint="search"
+                           class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F7941E] focus:border-transparent text-base">
+                </div>
+                <div id="stockBrandGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 sm:gap-6 md:gap-8 justify-items-center mx-auto max-w-6xl"></div>
+                <p id="brandEmpty" class="hidden text-center text-slate-500 py-10">Nicio marcă găsită.</p>
+            </div>
+
+            <!-- Step 2: model -->
+            <div id="stepModel" class="step hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-6 max-w-4xl mx-auto">
+                    <div id="modelBrandBadge" class="flex items-center gap-3"></div>
+                    <input id="modelSearch" type="search" placeholder="Caută modelul..." autocomplete="off" enterkeyhint="search"
+                           class="sm:ml-auto w-full sm:w-72 px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F7941E] focus:border-transparent text-base">
+                </div>
+                <div id="modelGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-w-4xl mx-auto"></div>
+                <p id="modelEmpty" class="hidden text-center text-slate-500 py-10">Niciun model găsit.</p>
+            </div>
+
+            <!-- Step 3: years / version -->
+            <div id="stepYears" class="step hidden">
+                <div id="yearsList" class="max-w-3xl mx-auto space-y-3"></div>
+            </div>
+
+            <!-- Step 4: material + colour -->
+            <div id="stepCover" class="step hidden">
+                <div id="coverTitle" class="max-w-6xl mx-auto mb-6"></div>
+                <!-- phone: photo, material, colour, order button; desktop: photo + order left, pickers right -->
+                <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-6 lg:gap-x-10 lg:gap-y-4">
+                    <div class="lg:col-start-1 lg:row-start-1">
+                        <div class="photo-frame">
+                            <img id="bigPhoto" alt="" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+
+                    <div class="lg:col-start-2 lg:row-start-1 lg:row-span-2 grid grid-cols-1 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] gap-6 md:gap-8 content-start">
+                        <div>
+                            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500 mb-3">Material</h2>
+                            <div id="materialList" class="space-y-2" role="radiogroup" aria-label="Material"></div>
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between mb-3">
+                                <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Culoare</h2>
+                                <div class="flex items-center gap-3 text-xs text-slate-500">
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500"></span>în stoc</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-300"></span>nu e în stoc</span>
+                                </div>
+                            </div>
+                            <div id="colorGrid" class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5 gap-2"></div>
+                            <p id="colorNote" class="text-sm text-slate-500 mt-3"></p>
+                        </div>
+                    </div>
+
+                    <div id="pickSummary" class="lg:col-start-1 lg:row-start-2"></div>
+                </div>
+            </div>
+          </div>
         </section>
 
         <!-- Features Section -->
@@ -666,7 +827,6 @@
                         <a href="despre.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Despre Noi</a>
                         <a href="masini.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Mașini</a>
                         <a href="lucrari.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Lucrări</a>
-                        <a href="stoc.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Stoc Live</a>
                     </div>
                 </div>
                 <div>
@@ -765,5 +925,289 @@
     </div>
 
     <script src="assets/app.js"></script>
+    <script>
+    (function () {
+        const PRICE = 4500;               // flat price for every stock cover (lei)
+        const WHATSAPP = '37360607028';
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const price = (n) => n.toLocaleString('ro-RO').replace(/\./g, ' ') + ' lei';
+        // the supplier also serves a 200 px copy of every photo (~10 KB instead of ~230 KB)
+        const thumb = (url) => url.replace('/1024_1024_1/', '/200_200_1/');
+        const plural = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many}`;
+
+        let data = null;            // { updated, mats, brands }
+        let logos = {};             // brand name -> logo path (from assets/catalog.json)
+        const state = { brand: null, model: null, variant: null, mat: null, color: null };
+
+        // ---------- helpers over the tree ----------
+        const findBrand = (n) => data.brands.find((b) => b.n === n);
+        const findModel = (b, n) => b && b.m.find((m) => m.n === n);
+        const findVariant = (m, id) => m && m.v.find((v) => v.id === id);
+        const variantColors = (v) => Object.values(v.s).reduce((a, l) => a + l.length, 0);
+        const modelColors = (m) => m.v.reduce((a, v) => a + variantColors(v), 0);
+        const brandColors = (b) => b.m.reduce((a, m) => a + modelColors(m), 0);
+        const matInfo = (k) => data.mats.find((x) => x.k === k);
+        const BASE_MATS = ['e', 'r', 'a', 'ar', 'v'];
+        const matsFor = (v) => data.mats.filter((m) => BASE_MATS.includes(m.k) || (v.s[m.k] && v.s[m.k].length));
+
+        // ---------- URL <-> state ----------
+        function readUrl() {
+            const p = new URLSearchParams(location.search);
+            state.brand = p.get('marca'); state.model = p.get('model'); state.variant = p.get('v');
+            state.mat = p.get('mat'); state.color = null;
+        }
+        function writeUrl(replace) {
+            const p = new URLSearchParams();
+            if (state.brand) p.set('marca', state.brand);
+            if (state.model) p.set('model', state.model);
+            if (state.variant) p.set('v', state.variant);
+            const url = location.pathname + (p.toString() ? '?' + p : '');
+            history[replace ? 'replaceState' : 'pushState']({}, '', url);
+        }
+        function go(patch, opts = {}) {
+            if ('brand' in patch && patch.brand !== state.brand) $('modelSearch').value = '';
+            Object.assign(state, patch);
+            writeUrl(opts.replace);
+            render();
+            if (!opts.keepScroll) {
+                const top = $('steps').getBoundingClientRect().top + scrollY - 90;
+                if (scrollY > top) scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+        }
+        window.addEventListener('popstate', () => { readUrl(); render(); });
+
+        // ---------- render ----------
+        function show(id) {
+            for (const s of document.querySelectorAll('.step')) s.classList.add('hidden');
+            const el = $(id); el.classList.remove('hidden');
+            el.classList.remove('step-in'); void el.offsetWidth; el.classList.add('step-in');
+        }
+
+        function render() {
+            if (!data) return;
+            const b = state.brand && findBrand(state.brand);
+            const m = findModel(b, state.model);
+            const v = findVariant(m, state.variant);
+            if (!b) { state.brand = state.model = state.variant = null; }
+            else if (!m) { state.model = state.variant = null; }
+            else if (!v) { state.variant = null; }
+
+            renderSteps(b, m, v);
+            if (!b) { $('stepLead').textContent = 'Alege marca mașinii'; renderBrands(); show('stepBrand'); }
+            else if (!m) { $('stepLead').textContent = 'Alege modelul'; renderModels(b); show('stepModel'); }
+            else if (!v) { $('stepLead').textContent = 'Alege anii de fabricație'; renderYears(b, m); show('stepYears'); }
+            else { $('stepLead').textContent = 'Alege materialul și culoarea'; renderCover(b, m, v); show('stepCover'); }
+        }
+
+        function renderSteps(b, m, v) {
+            const steps = [
+                { n: 1, label: b ? b.n : 'Marca', done: !!b, click: () => go({ brand: null, model: null, variant: null }) },
+                { n: 2, label: m ? m.n : 'Model', done: !!m, click: b ? () => go({ model: null, variant: null }) : null },
+                { n: 3, label: v ? v.y : 'Anii', done: !!v, click: m && m.v.length > 1 ? () => go({ variant: null }) : null },
+                { n: 4, label: 'Husa', done: false, click: null },
+            ];
+            const current = !b ? 1 : !m ? 2 : !v ? 3 : 4;
+            $('steps').innerHTML = steps.map((s, i) => {
+                const isCur = s.n === current;
+                const can = s.click && s.n < current;
+                const cls = isCur ? 'step-pill cur' : s.done ? 'step-pill done' : 'step-pill';
+                const sep = i ? '<span class="text-slate-300" aria-hidden="true">›</span>' : '';
+                return `${sep}<button type="button" data-step="${s.n}" class="${cls}" ${can ? '' : 'disabled'} ${isCur ? 'aria-current="step"' : ''}>
+                    <span class="num">${s.done && !isCur ? '✓' : s.n}</span><span class="truncate max-w-[5.5rem] sm:max-w-[14rem]">${esc(s.label)}</span></button>`;
+            }).join('');
+            $('steps').querySelectorAll('button[data-step]').forEach((btn) => {
+                const s = steps[+btn.dataset.step - 1];
+                if (s.click && s.n < current) btn.addEventListener('click', s.click);
+            });
+        }
+
+        function brandCircle(b, size) {
+            const logo = logos[b.n];
+            return logo
+                ? `<img src="${esc(logo)}" alt="${esc(b.n)}" class="w-3/5 h-3/5 object-contain" loading="lazy">`
+                : `<span class="brand-word ${size === 'sm' ? 'text-[11px]' : ''}">${esc(b.n)}</span>`;
+        }
+
+        function renderBrands() {
+            const q = $('brandSearch').value.trim().toLowerCase();
+            const list = data.brands
+                .filter((b) => !q || b.n.toLowerCase().includes(q))
+                .sort((a, b) => {
+                    const end = (x) => (x.n === 'Universale' || x.n === 'Camioane' ? 2 : logos[x.n] ? 0 : 1);
+                    return end(a) - end(b) || a.n.localeCompare(b.n, 'ro');
+                });
+            $('brandEmpty').classList.toggle('hidden', list.length > 0);
+            $('stockBrandGrid').innerHTML = list.map((b) => {
+                const n = brandColors(b);
+                return `<button type="button" class="brand-cell" data-brand="${esc(b.n)}" aria-label="${esc(b.n)}">
+                    <span class="brand-circle ${n ? '' : 'is-empty'}">${brandCircle(b)}</span>
+                    ${logos[b.n] ? `<span class="brand-name">${esc(b.n)}</span>` : ''}
+                </button>`;
+            }).join('');
+            $('stockBrandGrid').querySelectorAll('[data-brand]').forEach((el) =>
+                el.addEventListener('click', () => go({ brand: el.dataset.brand, model: null, variant: null })));
+        }
+
+        function renderModels(b) {
+            $('modelBrandBadge').innerHTML = `<span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
+                <div><div class="font-black text-xl">${esc(b.n)}</div><div class="text-sm text-slate-500">${plural(b.m.length, 'model', 'modele')}</div></div>`;
+            const q = $('modelSearch').value.trim().toLowerCase();
+            const list = b.m.filter((m) => !q || m.n.toLowerCase().includes(q));
+            $('modelEmpty').classList.toggle('hidden', list.length > 0);
+            $('modelGrid').innerHTML = list.map((m) => {
+                const n = modelColors(m);
+                const years = m.v.map((v) => v.f).filter(Boolean);
+                const span = years.length ? `${Math.min(...years)}${Math.max(...years) !== Math.min(...years) ? '–' + Math.max(...years) : ''}` : '';
+                return `<button type="button" class="choice ${n ? '' : 'is-empty'}" data-model="${esc(m.n)}">
+                    <span class="font-bold text-slate-900 text-base leading-tight">${esc(m.n)}</span>
+                    <span class="text-xs text-slate-500 mt-1">${span ? 'din ' + span + ' · ' : ''}${plural(m.v.length, 'versiune', 'versiuni')}</span>
+                    <span class="badge ${n ? 'ok' : 'no'} mt-2">${n ? 'în stoc' : 'nu e în stoc'}</span>
+                </button>`;
+            }).join('');
+            $('modelGrid').querySelectorAll('[data-model]').forEach((el) => el.addEventListener('click', () => {
+                const m = findModel(b, el.dataset.model);
+                // one version only -> skip the years step
+                go({ model: m.n, variant: m.v.length === 1 ? m.v[0].id : null });
+            }));
+        }
+
+        function renderYears(b, m) {
+            $('yearsList').innerHTML = `<div class="flex items-center gap-3 mb-5"><span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
+                <div class="font-black text-xl">${esc(b.n)} ${esc(m.n)}</div></div>` +
+                m.v.map((v) => {
+                    const n = variantColors(v);
+                    return `<button type="button" class="row-choice ${n ? '' : 'is-empty'}" data-v="${esc(v.id)}">
+                        <span class="min-w-0 text-left">
+                            <span class="block font-black text-lg text-slate-900">${esc(v.y)}</span>
+                            ${v.d ? `<span class="block text-sm text-slate-700 mt-0.5">${esc(v.d)}</span>` : ''}
+                            <span class="block text-xs text-slate-400 mt-1 truncate" title="${esc(v.o)}">${esc(v.o)}</span>
+                        </span>
+                        <span class="badge ${n ? 'ok' : 'no'} shrink-0">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'nu e în stoc'}</span>
+                    </button>`;
+                }).join('');
+            $('yearsList').querySelectorAll('[data-v]').forEach((el) => el.addEventListener('click', () => go({ variant: el.dataset.v })));
+        }
+
+        function renderCover(b, m, v) {
+            const mats = matsFor(v);
+            if (!state.mat || !mats.some((x) => x.k === state.mat)) {
+                const firstInStock = mats.find((x) => v.s[x.k] && v.s[x.k].length);
+                state.mat = (firstInStock || mats[0]).k;
+                state.color = null;
+            }
+            const mat = matInfo(state.mat);
+            const inStock = new Map((v.s[mat.k] || []).map(([ci, qty, code]) => [ci, { qty, code }]));
+            if (state.color == null || !inStock.has(state.color)) state.color = inStock.size ? Math.min(...inStock.keys()) : null;
+
+            $('coverTitle').innerHTML = `<div class="flex items-center gap-3"><span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
+                <div class="min-w-0"><div class="font-black text-xl leading-tight">${esc(b.n)} ${esc(m.n)} <span class="text-slate-400 font-bold">· ${esc(v.y)}</span></div>
+                ${v.d ? `<div class="text-sm text-slate-600 truncate">${esc(v.d)}</div>` : ''}</div></div>`;
+
+            $('materialList').innerHTML = mats.map((x) => {
+                const n = (v.s[x.k] || []).length;
+                const sel = x.k === mat.k;
+                return `<button type="button" role="radio" aria-checked="${sel}" class="mat ${sel ? 'sel' : ''}" data-mat="${x.k}">
+                    <span class="radio"></span>
+                    <span class="min-w-0 flex-1 text-left">
+                        <span class="block font-bold text-slate-900 leading-tight">${esc(x.n)}</span>
+                        <span class="block text-xs ${n ? 'text-green-700' : 'text-slate-400'} mt-0.5">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'nimic în stoc'}</span>
+                    </span>
+                    <span class="price">${price(PRICE)}</span>
+                </button>`;
+            }).join('');
+            $('materialList').querySelectorAll('[data-mat]').forEach((el) => el.addEventListener('click', () => {
+                state.mat = el.dataset.mat; state.color = null; renderCover(b, m, v);
+            }));
+
+            // colour tiles: the whole palette of this material, in stock = colour, not in stock = grey
+            let tiles;
+            if (mat.shared) {
+                // the feed has one photo for every colour of this material
+                tiles = inStock.size ? [{ ci: Math.min(...inStock.keys()), pic: mat.c[0], ok: true }] : [{ ci: -1, pic: mat.c[0], ok: false }];
+                $('colorNote').textContent = inStock.size ? `${plural(inStock.size, 'culoare', 'culori')} în stoc. Culoarea exactă o stabilim pe WhatsApp.` : '';
+            } else {
+                tiles = mat.c.map((pic, ci) => ({ ci, pic, ok: inStock.has(ci) }));
+                $('colorNote').textContent = inStock.size ? '' : 'Pentru această mașină nu avem acum în stoc acest material. Alege alt material sau scrie-ne.';
+            }
+            $('colorGrid').innerHTML = tiles.map((t) => {
+                const sel = t.ok && t.ci === state.color;
+                return `<button type="button" class="tile ${t.ok ? 'ok' : 'no'} ${sel ? 'sel' : ''}" data-ci="${t.ci}" ${t.ok ? '' : 'disabled aria-disabled="true"'}
+                    title="${t.ok ? 'În stoc' : 'Nu e în stoc'}" aria-label="Culoarea ${t.ci + 1}${t.ok ? ', în stoc' : ', nu e în stoc'}">
+                    ${t.pic ? `<img src="${esc(thumb(t.pic))}" data-full="${esc(t.pic)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full">` : ''}
+                    ${t.ok ? '<span class="dot"></span>' : ''}
+                </button>`;
+            }).join('');
+            $('colorGrid').querySelectorAll('.tile.ok').forEach((el) => el.addEventListener('click', () => {
+                state.color = +el.dataset.ci; renderCover(b, m, v);
+            }));
+
+            // big photo + summary
+            const pick = state.color != null ? inStock.get(state.color) : null;
+            const photo = mat.shared ? mat.c[0] : (state.color != null ? mat.c[state.color] : mat.c[0]);
+            const img = $('bigPhoto');
+            if (img.getAttribute('src') !== photo) { img.classList.remove('loaded'); img.onload = () => img.classList.add('loaded'); img.src = photo; }
+            img.classList.toggle('grey', !pick);
+
+            if (pick) {
+                const msg = `Bună ziua! Vreau huse din stoc:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}\nCod: ${pick.code}\nPreț: ${PRICE} lei\nPoza: ${photo}`;
+                $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0"><div class="font-bold text-slate-900">${esc(mat.n)}</div>
+                        <div class="text-sm ${pick.qty <= 2 ? 'text-amber-600' : 'text-green-700'}">${pick.qty <= 2 ? 'Ultimele bucăți în stoc' : 'În stoc'}</div></div>
+                        <div class="text-2xl font-black text-[#F7941E] shrink-0">${price(PRICE)}</div>
+                    </div>
+                    <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer"
+                       class="mt-4 flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#F7941E] text-white font-bold hover:opacity-90 active:scale-[.98] transition">
+                       Comandă pe WhatsApp</a>
+                    <p class="text-xs text-slate-500 mt-3">Livrare din stocul furnizorului: 3–4 săptămâni.</p>
+                </div>`;
+            } else {
+                const msg = `Bună ziua! Caut huse pentru ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}. Material: ${mat.n}.`;
+                $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
+                    <div class="font-bold text-slate-900">${esc(mat.n)}: nu e în stoc acum</div>
+                    <p class="text-sm text-slate-600 mt-1">Le putem confecționa la comandă în 3–6 săptămâni.</p>
+                    <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer"
+                       class="mt-4 flex items-center justify-center w-full py-3 rounded-xl border-2 border-[#F7941E] text-[#F7941E] font-bold hover:bg-orange-50 transition">
+                       Întreabă pe WhatsApp</a>
+                </div>`;
+            }
+        }
+
+        // ---------- load ----------
+        async function load() {
+            $('loadingState').classList.remove('hidden');
+            $('errorState').classList.add('hidden');
+            const slow = setTimeout(() => { $('loadingText').textContent = 'Furnizorul răspunde mai greu acum, mai durează puțin...'; }, 6000);
+            try {
+                const [tree, cat] = await Promise.all([
+                    fetch('/api/stock-tree').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+                    fetch('assets/catalog.json').then((r) => r.json()).catch(() => null),
+                ]);
+                data = tree;
+                if (cat && cat.brands) for (const b of cat.brands) if (b.logo) logos[b.name] = b.logo;
+                $('liveLabel').textContent = data.updated ? 'Stoc actualizat: ' + fmtDate(data.updated) : 'Stoc în timp real';
+                $('loadingState').classList.add('hidden');
+                readUrl();
+                render();
+            } catch (e) {
+                console.error(e);
+                $('loadingState').classList.add('hidden');
+                $('errorState').classList.remove('hidden');
+                $('liveLabel').textContent = 'Stocul nu e disponibil acum';
+            } finally { clearTimeout(slow); }
+        }
+        function fmtDate(s) {
+            const m = s.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+            return m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]}` : s;
+        }
+
+        $('retryBtn').addEventListener('click', load);
+        $('brandSearch').addEventListener('input', renderBrands);
+        $('modelSearch').addEventListener('input', () => { const b = findBrand(state.brand); if (b) renderModels(b); });
+        for (const id of ['brandSearch', 'modelSearch']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+        load();
+    })();
+    </script>
 </body>
 </html>

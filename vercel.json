@@ -14,5 +14,17 @@
     "api/stock-tree.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/stoc.html",
+      "destination": "/#brandsSection",
+      "permanent": true
+    },
+    {
+      "source": "/stoc-old.html",
+      "destination": "/#brandsSection",
+      "permanent": true
+    }
+  ]
 }

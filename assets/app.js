@@ -370,10 +370,8 @@ function renderBrandGrid() {
     const brandGrid = document.getElementById('brandGrid');
     const showMoreBtn = document.getElementById('showMoreBrands');
     
-    if (!brandGrid) {
-        console.error('Brand grid element not found');
-        return;
-    }
+    // the homepage now uses the live stock picker instead of this grid
+    if (!brandGrid) return;
     
     if (!window.__catalog) {
         console.error('Catalog not loaded');

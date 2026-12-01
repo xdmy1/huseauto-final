@@ -1,6 +1,6 @@
 // Turns the supplier's YML/XML stock feed into a compact tree:
 // brand -> model -> variant (years / body / seats) -> material -> colors in stock.
-// Everything shown on stoc.html comes from here.
+// Everything in the homepage stock picker comes from here.
 
 const MATERIALS = {
   e: 'Eco piele',

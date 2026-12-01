@@ -1,4 +1,4 @@
-// Live stock as a compact tree for stoc.html (brand -> model -> years -> material -> colours).
+// Live stock as a compact tree for the homepage picker (index.html) (brand -> model -> years -> material -> colours).
 // Source: the supplier feed (same one api/stock.js proxies), parsed on the server so the
 // browser downloads ~100 KB instead of ~17 MB of XML.
 const zlib = require('zlib');
