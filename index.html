@@ -224,7 +224,7 @@
                 <!-- Desktop Menu -->
                 <div class="hidden md:flex items-center gap-8">
                     <a href="/" class="text-slate-700 hover:text-slate-900 transition-colors">Acasă</a>
-                    <a href="masini.html" class="text-slate-700 hover:text-slate-900 transition-colors">Mașini</a>
+                    <a href="/#brandsSection" class="text-slate-700 hover:text-slate-900 transition-colors">Mașini</a>
                     <a href="lucrari.html" class="text-slate-700 hover:text-slate-900 transition-colors">Lucrări</a>
                     <a href="despre.html" class="text-slate-700 hover:text-slate-900 transition-colors">Despre Noi</a>
                 </div>
@@ -254,7 +254,7 @@
             <div id="mobileMenu" class="md:hidden hidden border-t border-slate-200">
                 <div class="py-4 space-y-2">
                     <a href="/" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Acasă</a>
-                    <a href="masini.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Mașini</a>
+                    <a href="/#brandsSection" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Mașini</a>
                     <a href="lucrari.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Lucrări</a>
                     <a href="despre.html" class="block px-4 py-2 text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors rounded-lg">Despre Noi</a>
                     <div class="px-4 py-2 border-t border-slate-200 mt-2 pt-4">
@@ -823,7 +823,7 @@
                     <h3 class="font-black mb-4">Linkuri</h3>
                     <div class="space-y-2">
                         <a href="despre.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Despre Noi</a>
-                        <a href="masini.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Mașini</a>
+                        <a href="/#brandsSection" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Mașini</a>
                         <a href="lucrari.html" class="block text-sm md:text-base text-slate-600 hover:text-slate-900 transition-colors">Lucrări</a>
                     </div>
                 </div>
@@ -935,6 +935,8 @@
         const plural = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many}`;
 
         let data = null;            // { updated, mats, brands }
+        // emblems for supplier brands that the Mașini catalogue does not list
+        const EXTRA_LOGOS = { Belgee: 'stock/belgee.png', Brilliance: 'stock/brilliance.png', BYD: 'stock/byd.png', Changan: 'stock/changan.svg', Chrysler: 'stock/chrysler.png', Daewoo: 'stock/daewoo.png', Datsun: 'stock/datsun.png', Dongfeng: 'stock/dongfeng.svg', Evolute: 'stock/evolute.svg', FAW: 'stock/faw.png', Foton: 'stock/foton.png', GAZ: 'stock/gaz.png', GAZelle: 'stock/gaz.png', 'Great Wall': 'stock/great-wall.svg', Iveco: 'stock/iveco.png', JAC: 'stock/jac.png', Jaecoo: 'stock/jaecoo.png', Jetour: 'stock/jetour.png', Jetta: 'stock/jetta.png', Kaiyi: 'stock/kaiyi.png', Lada: 'stock/lada.png', Lifan: 'stock/lifan.png', Moskvich: 'stock/moskvich.svg', Omoda: 'stock/omoda.png', Ravon: 'stock/ravon.png', Smart: 'stock/smart.png', Sollers: 'stock/sollers.png', SsangYong: 'stock/ssangyong.png', TagAZ: 'stock/tagaz.png', Tank: 'stock/tank.png', Tenet: 'stock/tenet.png', UAZ: 'stock/uaz.png', Lexus: 'lexus.svg', MINI: 'minicoopernew.svg' };
         let logos = {};             // brand name -> logo path (from assets/catalog.json)
         const state = { brand: null, model: null, variant: null, mat: null, color: null };
 
@@ -974,6 +976,13 @@
             }
         }
         window.addEventListener('popstate', () => { readUrl(); render(); });
+        // „Mașini” in the menu = this picker: back to the brand step and scroll to it
+        document.querySelectorAll('a[href="/#brandsSection"]').forEach((a) => a.addEventListener('click', (e) => {
+            e.preventDefault();
+            $('mobileMenu')?.classList.add('hidden');
+            if (data && state.brand) go({ brand: null, model: null, variant: null }, { keepScroll: true });
+            $('brandsSection').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }));
 
         // ---------- render ----------
         function show(id) {
@@ -1168,6 +1177,7 @@
                 ]);
                 data = tree;
                 if (cat && cat.brands) for (const b of cat.brands) if (b.logo) logos[b.name] = b.logo;
+                for (const [n, f] of Object.entries(EXTRA_LOGOS)) if (!logos[n]) logos[n] = 'assets/logos/' + f;
                 $('liveLabel').textContent = data.updated ? 'Stoc actualizat: ' + fmtDate(data.updated) : 'Stoc în timp real';
                 $('loadingState').classList.add('hidden');
                 readUrl();

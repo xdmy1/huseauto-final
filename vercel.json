@@ -17,6 +17,16 @@
   },
   "redirects": [
     {
+      "source": "/masini.html",
+      "destination": "/#brandsSection",
+      "permanent": false
+    },
+    {
+      "source": "/masini",
+      "destination": "/#brandsSection",
+      "permanent": false
+    },
+    {
       "source": "/stoc.html",
       "destination": "/#brandsSection",
       "permanent": true
