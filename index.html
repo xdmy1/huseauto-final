@@ -487,6 +487,7 @@
                     <div class="lg:col-start-1 lg:row-start-1">
                         <div class="photo-frame">
                             <img id="bigPhoto" alt="" class="w-full h-full object-contain">
+                            <div id="bigPhotoEmpty" class="hidden absolute inset-0 flex items-center justify-center text-center px-6 text-slate-500">Furnizorul nu are poză pentru această husă. Îți trimitem poze pe WhatsApp.</div>
                         </div>
                     </div>
 
@@ -1116,14 +1117,16 @@
                 tiles = inStock.size ? [{ ci: Math.min(...inStock.keys()), pic: mat.c[0], ok: true }] : [{ ci: 0, pic: mat.c[0], ok: false }];
                 $('colorNote').textContent = inStock.size ? `${plural(inStock.size, 'culoare', 'culori')} în stoc. Culoarea exactă o stabilim pe WhatsApp.` : '';
             } else {
-                tiles = mat.c.map((pic, ci) => ({ ci, pic, ok: inStock.has(ci) }));
+                // colours the supplier has on only one or two covers show up only for those cars
+                const rare = new Set(mat.x || []);
+                tiles = mat.c.map((pic, ci) => ({ ci, pic, ok: inStock.has(ci) })).filter((t) => t.ok || !rare.has(t.ci));
                 $('colorNote').textContent = inStock.size ? '' : 'Acest material nu e în stoc pentru mașina ta. Alege culoarea și solicită prețul.';
             }
             $('colorGrid').innerHTML = tiles.map((t) => {
                 const sel = t.ci === state.color;
                 return `<button type="button" class="tile ${t.ok ? 'ok' : 'no'} ${sel ? 'sel' : ''}" data-ci="${t.ci}"
                     title="${t.ok ? 'În stoc' : 'Solicită preț'}" aria-label="Culoarea ${t.ci + 1}${t.ok ? ', în stoc' : ', solicită preț'}">
-                    ${t.pic ? `<img src="${esc(thumb(t.pic))}" data-full="${esc(t.pic)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full">` : ''}
+                    ${t.pic ? `<img src="${esc(thumb(t.pic))}" data-full="${esc(t.pic)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full">` : '<span class="absolute inset-0 flex items-center justify-center text-center text-[10px] leading-tight text-slate-500 px-1">fără poză</span>'}
                     ${t.ok ? '<span class="dot"></span>' : ''}
                 </button>`;
             }).join('');
@@ -1135,7 +1138,9 @@
             const pick = state.color != null ? inStock.get(state.color) : null;
             const photo = mat.shared ? mat.c[0] : (state.color != null ? mat.c[state.color] : mat.c[0]);
             const img = $('bigPhoto');
-            if (img.getAttribute('src') !== photo) { img.classList.remove('loaded'); img.onload = () => img.classList.add('loaded'); img.src = photo; }
+            $('bigPhotoEmpty').classList.toggle('hidden', !!photo);
+            if (!photo) { img.removeAttribute('src'); img.classList.remove('loaded'); }
+            else if (img.getAttribute('src') !== photo) { img.classList.remove('loaded'); img.onload = () => img.classList.add('loaded'); img.src = photo; }
 
             if (pick) {
                 const msg = `Bună ziua! Vreau huse din stoc:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}\nCod: ${pick.code}\nPreț: ${PRICE} lei\nPoza: ${photo}`;

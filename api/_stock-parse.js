@@ -242,27 +242,49 @@ function parse(xml) {
 
   // palette per material: colors keyed by picture (each picture = one colour);
   // materials that reuse one picture for every colour are keyed by colour code.
+  // The supplier sometimes puts a stray picture on a single cover (a phone photo from a car,
+  // a near-duplicate render, or none at all): such covers take the usual picture of their
+  // colour code, and colours seen on only one or two covers are flagged (x) so they are
+  // shown only for the cars that have them, not as grey tiles everywhere.
+  const RARE = 3;
   const mats = [];
   const keyOf = {};
   for (const k of MATERIAL_ORDER) {
     if (!pics[k]) continue;
     const byPic = Object.keys(pics[k]).length > 1;
+    const mainPic = {};
+    if (byPic) {
+      const perCode = {};
+      for (const o of offers) {
+        if (o.mat !== k || !o.pic) continue;
+        const c = (perCode[o.color] = perCode[o.color] || {});
+        c[o.pic] = (c[o.pic] || 0) + 1;
+      }
+      for (const [code, c] of Object.entries(perCode)) {
+        const [pic, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+        if (n >= RARE) mainPic[code] = pic;
+      }
+    }
     const counts = {};
+    const offersPer = {};
     const sample = {};
     for (const o of offers) {
       if (o.mat !== k) continue;
-      const key = byPic ? o.pic : o.color;
+      const key = byPic ? (o.key = mainPic[o.color] || o.pic) : o.color;
       counts[key] = (counts[key] || 0) + o.qty;
+      offersPer[key] = (offersPer[key] || 0) + 1;
       sample[key] = sample[key] || o.pic;
     }
-    const keys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    const rare = (key) => byPic && (!key || offersPer[key] < RARE);
+    const keys = Object.keys(counts).sort((a, b) => rare(a) - rare(b) || counts[b] - counts[a]);
     keyOf[k] = { byPic, index: new Map(keys.map((key, i) => [key, i])) };
-    mats.push({ k, n: MATERIALS[k], shared: !byPic, c: keys.map((key) => sample[key]) });
+    const x = keys.map((key, i) => (rare(key) ? i : -1)).filter((i) => i >= 0);
+    mats.push({ k, n: MATERIALS[k], shared: !byPic, c: keys.map((key) => (byPic ? key : sample[key])), ...(x.length ? { x } : {}) });
   }
 
   for (const o of offers) {
     const ko = keyOf[o.mat];
-    const ci = ko.index.get(ko.byPic ? o.pic : o.color);
+    const ci = ko.index.get(ko.byPic ? o.key : o.color);
     if (!byCat.has(o.catId)) byCat.set(o.catId, {});
     const s = byCat.get(o.catId);
     (s[o.mat] = s[o.mat] || []).push([ci, o.qty, o.code]);
