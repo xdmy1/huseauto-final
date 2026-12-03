@@ -129,8 +129,8 @@ function details(rest) {
     [/(\d+)\s*мест/i, (m) => `${m[1]} locuri`],
     [/40\/60/, 'spătar 40/60'],
     [/сплошн/i, 'spătar întreg'],
-    [/без\s+(?:заднего\s+)?подлокотник/i, 'fără cotieră'],
-    [/с\s+(?:задним\s+)?подлокотник/i, 'cu cotieră spate'],
+    [/без\s+(?:задн(?:его|\.)?\s*)?подлокотник/i, 'fără cotieră spate'],
+    [/с\s+(?:задн(?:им|\.)?\s*)?подлокотник/i, 'cu cotieră spate'],
     [/без\s+подголовник/i, 'fără tetiere'],
     [/без\s+столик/i, 'fără măsuțe'],
     [/подушками\s+безопасности/i, 'cu airbag în spătare'],
@@ -158,9 +158,20 @@ function details(rest) {
     if (parts.every((p) => BODY[p.toLowerCase()])) { add(parts.map((p) => BODY[p.toLowerCase()]).join(' / ')); continue; }
     if (ROMAN.test(l)) { add(l); continue; }
     if (/^[A-Za-z][A-Za-z0-9+\-]*$/.test(l) && l.length > 1) add(l);
+    else if (parts.length > 1 && parts.every((p) => /^[A-Za-z][A-Za-z0-9+\-]*$/.test(p))) { // trims: Ambiente/Trend
+      const key = parts.join('/').toLowerCase();
+      if (!out.some((o) => o.toLowerCase().replace(/^echipare\s+/, '').replace(/\s+/g, '') === key))
+        add(parts.map((p) => p[0].toUpperCase() + p.slice(1)).join(' / '));
+    }
   }
   return out;
 }
+
+// what the supplier's category name does not say, but the cover depends on
+const FIT_NOTES = [
+  [/Ford Focus III Ambiente\/Trend/i, 'fără cotieră spate'],
+  [/Ford Focus III Sport\/Titanium/i, 'cu cotieră spate'],
+];
 
 const STOP = (tok) => {
   if (!tok) return true;
@@ -342,6 +353,7 @@ function parse(xml) {
       let y = yearsOf(seg);
       if (!y.from && !y.to) y = wholeYears;
       const d = details(p.rest);
+      if (i === 0) for (const [re, note] of FIT_NOTES) if (re.test(c.name) && !d.includes(note)) d.push(note);
       if (i === 0 && segs.length > 1) {
         // mention the other cars this cover also fits
         const also = segs.slice(1)
