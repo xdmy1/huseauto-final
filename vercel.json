@@ -35,6 +35,36 @@
       "source": "/stoc-old.html",
       "destination": "/#brandsSection",
       "permanent": true
+    },
+    {
+      "source": "/api/(.*)\\.js",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/api/stock",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/netlify/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/netlify.toml",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/poza/mic/([0-9a-f]{32})\\.jpg",
+      "destination": "/api/image?id=$1&mic=1"
+    },
+    {
+      "source": "/poza/([0-9a-f]{32})\\.jpg",
+      "destination": "/api/image?id=$1"
     }
   ]
 }

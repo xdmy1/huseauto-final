@@ -71,6 +71,19 @@ function splitSegments(s) {
   return out.filter(Boolean);
 }
 
+// photos go out as our own address (/poza/<id>.jpg, served by api/image.js), never the supplier's
+const ownPhoto = (url) => {
+  const m = (url || '').match(/([0-9a-f]{32})\.jpg$/);
+  return m ? `/poza/${m[1]}.jpg` : '';
+};
+
+// number of seats from the category name: "(3 места)" -> 3, not written -> 5, "8-11 мест" -> 0 (unclear)
+function seatsOf(name) {
+  const m = name.match(/(?:(\d+)\s*[-/]\s*)?(\d+)\s*мест/i);
+  if (!m) return 5;
+  return m[1] ? 0 : +m[2];
+}
+
 const decode = (s) => s
   .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<')
   .replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
@@ -290,7 +303,7 @@ function parse(xml) {
     const keys = Object.keys(counts).sort((a, b) => rare(a) - rare(b) || counts[b] - counts[a]);
     keyOf[k] = { byPic, index: new Map(keys.map((key, i) => [key, i])) };
     const x = keys.map((key, i) => (rare(key) ? i : -1)).filter((i) => i >= 0);
-    mats.push({ k, n: MATERIALS[k], shared: !byPic, c: keys.map((key) => (byPic ? key : sample[key])), ...(x.length ? { x } : {}) });
+    mats.push({ k, n: MATERIALS[k], shared: !byPic, c: keys.map((key) => ownPhoto(byPic ? key : sample[key])), ...(x.length ? { x } : {}) });
   }
 
   for (const o of offers) {
@@ -302,6 +315,7 @@ function parse(xml) {
   }
 
   // "(смотрите раздел Opel Mokka ...)" -> borrow stock from that section
+  const borrowed = new Map();
   const norm = (s) => latinize(s).toLowerCase().replace(/\s+/g, ' ').trim();
   const allCats = [...cats.values()];
   for (const c of allCats) {
@@ -311,7 +325,7 @@ function parse(xml) {
     const want = norm(ref[1]);
     const hit = allCats.find((x) => byCat.has(x.id) && norm(x.name).includes(want))
       || allCats.find((x) => byCat.has(x.id) && norm(x.name).startsWith(want.split(' ').slice(0, 3).join(' ')));
-    if (hit) byCat.set(c.id, byCat.get(hit.id));
+    if (hit) { byCat.set(c.id, byCat.get(hit.id)); borrowed.set(c.id, hit.name); }
   }
 
   const brands = new Map();
@@ -330,6 +344,7 @@ function parse(xml) {
     const root = cats.get(c.parent);
     if (!root || SKIP_ROOTS.includes(root.name)) continue;
     const stock = byCat.get(c.id) || {};
+    const seats = seatsOf(/мест/i.test(c.name) ? c.name : (borrowed.get(c.id) || ''));
 
     const clean = c.name.replace(/\(смотрите раздел[^)]*\)/i, '').replace(/\s+/g, ' ').trim();
     const rootBrand = UNIVERSAL_ROOT.test(root.name) ? 'Universale' : (BRAND_NAMES[root.name] || root.name);
@@ -339,7 +354,7 @@ function parse(xml) {
       const y = yearsOf(clean);
       const dd = details(clean);
       const name = rootBrand === 'Universale' ? (dd[0] || 'Universale') : latinize(clean).split(/\s+\(/)[0].slice(0, 40);
-      addVariant(rootBrand, name, { id: c.id, y: yearsLabel(y), f: y.from || 0, d: dd.join(' · '), o: c.name, s: stock });
+      addVariant(rootBrand, name, { id: c.id, y: yearsLabel(y), f: y.from || 0, d: dd.join(' · '), o: c.name, l: seats, s: stock });
       continue;
     }
 
@@ -365,7 +380,7 @@ function parse(xml) {
         }
         if (also.length) d.push('se potrivește și: ' + also.join(', '));
       }
-      addVariant(p.brand, p.model, { id: c.id, y: yearsLabel(y), f: y.from || 0, d: d.join(' · '), o: c.name, s: stock });
+      addVariant(p.brand, p.model, { id: c.id, y: yearsLabel(y), f: y.from || 0, d: d.join(' · '), o: c.name, l: seats, s: stock });
     });
   }
 

@@ -1,85 +1,22 @@
+// Cover photos under our own address: /poza/<id>.jpg (1024 px) and /poza/mic/<id>.jpg (200 px),
+// see the rewrites in vercel.json. Visitors never see where the photo comes from.
 module.exports = async (req, res) => {
-  // Enable CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  // Handle preflight requests
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
-  }
-
-  // Only allow GET requests
-  if (req.method !== 'GET') {
-    res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-
+  const { id, mic } = req.query;
+  if (!/^[0-9a-f]{32}$/.test(id || '')) { res.status(404).end(); return; }
+  const size = mic ? '200_200_1' : '1024_1024_1';
   try {
-    const { url } = req.query;
-    
-    if (!url) {
-      res.status(400).json({ error: 'Missing url parameter' });
-      return;
-    }
-
-    // Validate and clean the image URL
-    let imageUrl = decodeURIComponent(url);
-    
-    // Ensure proper protocol
-    if (imageUrl.startsWith('//')) {
-      imageUrl = 'https:' + imageUrl;
-    } else if (imageUrl.startsWith('/')) {
-      imageUrl = 'https://avtopilot-base.ru' + imageUrl;
-    }
-
-    // Validate that it's from the expected domain
-    if (!imageUrl.includes('avtopilot-base.ru')) {
-      res.status(403).json({ error: 'Invalid image source' });
-      return;
-    }
-
-    // Fetch the image
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout for images
-
-    const response = await fetch(imageUrl, {
-      method: 'GET',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; AutoHuse-Vercel/1.0)',
-        'Accept': 'image/*',
-      },
-      signal: controller.signal
+    const r = await fetch(`https://avtopilot-base.ru/upload/resize_cache/uf/${id.slice(0, 3)}/${size}/${id}.jpg`, {
+      signal: AbortSignal.timeout(9000),
     });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`Image fetch failed: ${response.status}`);
-    }
-
-    // Get the image data
-    const imageBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get('content-type') || 'image/jpeg';
-
-    // Set appropriate headers
-    res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
-    
-    // Send the image
-    res.status(200).send(Buffer.from(imageBuffer));
-
+    if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error(`Photo responded ${r.status}`);
+    const photo = Buffer.from(await r.arrayBuffer());
+    res.setHeader('Content-Type', r.headers.get('content-type'));
+    // the id is the photo's hash, so it never changes
+    res.setHeader('Cache-Control', 'public, max-age=2592000, s-maxage=31536000, immutable');
+    res.status(200).send(photo);
   } catch (error) {
-    console.error('Image proxy error:', error);
-    
-    // Return a 1x1 transparent pixel as fallback
-    const transparentPixel = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-      'base64'
-    );
-    
-    res.setHeader('Content-Type', 'image/png');
-    res.status(200).send(transparentPixel);
+    console.error('image error:', error);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(404).end();
   }
 };

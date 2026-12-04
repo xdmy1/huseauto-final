@@ -926,13 +926,14 @@
     <script src="assets/app.js"></script>
     <script>
     (function () {
-        const PRICE = 4500;               // flat price for every stock cover (lei)
+        // price of a stock cover by number of seats (lei); seats missing here = ask for the price
+        const PRICES = { 2: 2500, 3: 3000, 5: 4500, 6: 5400, 7: 6300, 8: 7200, 9: 8100 };
         const WHATSAPP = '37360607028';
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const price = (n) => n.toLocaleString('ro-RO').replace(/\./g, ' ') + ' lei';
-        // the supplier also serves a 200 px copy of every photo (~10 KB instead of ~230 KB)
-        const thumb = (url) => url.replace('/1024_1024_1/', '/200_200_1/');
+        // every photo also has a 200 px copy (~10 KB instead of ~230 KB)
+        const thumb = (url) => url.replace('/poza/', '/poza/mic/');
         const plural = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many}`;
 
         let data = null;            // { updated, mats, brands }
@@ -1083,6 +1084,7 @@
                 state.color = null;
             }
             const mat = matInfo(state.mat);
+            const cost = PRICES[v.l];
             const inStock = new Map((v.s[mat.k] || []).map(([ci, qty, code]) => [ci, { qty, code }]));
             // any colour can be picked: in stock -> order, not in stock -> ask for a price
             const paletteSize = mat.shared ? 1 : mat.c.length;
@@ -1103,7 +1105,7 @@
                         <span class="block font-bold text-slate-900 leading-tight">${esc(x.n)}</span>
                         <span class="block text-xs ${n ? 'text-green-700' : 'text-slate-400'} mt-0.5">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'la comandă'}</span>
                     </span>
-                    <span class="price ${n ? '' : 'ask'}">${n ? price(PRICE) : 'Solicită preț'}</span>
+                    <span class="price ${n && cost ? '' : 'ask'}">${n && cost ? price(cost) : 'Solicită preț'}</span>
                 </button>`;
             }).join('');
             $('materialList').querySelectorAll('[data-mat]').forEach((el) => el.addEventListener('click', () => {
@@ -1143,12 +1145,12 @@
             else if (img.getAttribute('src') !== photo) { img.classList.remove('loaded'); img.onload = () => img.classList.add('loaded'); img.src = photo; }
 
             if (pick) {
-                const msg = `Bună ziua! Vreau huse din stoc:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}\nCod: ${pick.code}\nPreț: ${PRICE} lei\nPoza: ${photo}`;
+                const msg = `Bună ziua! Vreau huse din stoc:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}\nCod: ${pick.code}${cost ? `\nPreț: ${cost} lei` : '\nVreau să aflu prețul.'}${photo ? '\nPoza: ' + location.origin + photo : ''}`;
                 $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0"><div class="font-bold text-slate-900">${esc(mat.n)}</div>
                         <div class="text-sm ${pick.qty <= 2 ? 'text-amber-600' : 'text-green-700'}">${pick.qty <= 2 ? 'Ultimele bucăți în stoc' : 'În stoc'}</div></div>
-                        <div class="text-2xl font-black text-[#F7941E] shrink-0">${price(PRICE)}</div>
+                        <div class="${cost ? 'text-2xl' : 'text-lg'} font-black text-[#F7941E] shrink-0">${cost ? price(cost) : 'Solicită preț'}</div>
                     </div>
                     <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer"
                        class="mt-4 flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#F7941E] text-white font-bold hover:opacity-90 active:scale-[.98] transition">
@@ -1156,7 +1158,7 @@
                     <p class="text-xs text-slate-500 mt-3">Livrare din stocul furnizorului: 3–4 săptămâni.</p>
                 </div>`;
             } else {
-                const msg = `Bună ziua! Vreau să aflu prețul pentru huse:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}${mat.shared ? '' : '\nCuloarea: ' + photo}`;
+                const msg = `Bună ziua! Vreau să aflu prețul pentru huse:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}${mat.shared || !photo ? '' : '\nCuloarea: ' + location.origin + photo}`;
                 $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0"><div class="font-bold text-slate-900">${esc(mat.n)}</div>
