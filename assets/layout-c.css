@@ -1,0 +1,361 @@
+/* Homepage layout variant C (preview). Loaded after fx.css on index-c.html only.
+   "Refined classic": today's orange boxed hero, taller and bolder, the stats riding over its bottom edge;
+   the rest regrouped into calmer, deeper blocks. Everything is scoped to the c-* blocks of index-c.html. */
+
+:root {
+    --c-ink: #0f172a;
+    --c-text: #556070;
+    --c-line: #eceef2;
+    --c-orange-text: #DB7300;   /* brand orange, one step deeper so it reads on white */
+    --c-shadow-card: 0 1px 2px rgb(15 23 42 / .05), 0 30px 60px -40px rgb(15 23 42 / .42);
+}
+
+.c-shell { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+@media (min-width: 768px) { .c-shell { padding: 0 1.5rem; } }
+
+/* big headings: heavy, tight, display optical size (Tailwind's preflight resets h1-h3 to font-weight: inherit) */
+.c-why-body > h2, .c-pick h2.c-pick-title, .c-faq-head h2, .c-loc-head h2, .c-ask-head h2 {
+    font-weight: 800; font-variation-settings: "opsz" 56; letter-spacing: -.032em; color: var(--c-ink); }
+
+/* nav: the wordmark matches the heavy type */
+body.c-page > nav a > span.font-semibold { font-weight: 800; letter-spacing: -.02em; font-size: 1.06rem; }
+
+/* ================================================================== hero */
+.c-hero { padding-top: .75rem; }
+@media (min-width: 768px) { .c-hero { padding-top: 1.5rem; } }
+
+.c-hero-box {
+    position: relative; isolation: isolate; color: #fff;
+    --r: 1.75rem;
+    --hang: 9.4rem;               /* part of the box below the orange: half a card row + the button (phone) */
+    padding: 3.25rem 1.25rem 0;
+}
+@media (min-width: 640px) { .c-hero-box { padding: 4rem 2rem 0; } }
+@media (min-width: 1024px) { .c-hero-box { --r: 2rem; --hang: 3.75rem; padding: 5.25rem 2.75rem 0; } }
+
+/* three layers share the orange shape: gradient, living light (the stats' blobs), tyre + car */
+.c-hero-bg, .c-hero-art, .c-hero .stats-bg { position: absolute; inset: 0 0 var(--hang) 0; border-radius: var(--r); pointer-events: none; }
+.c-hero-bg {
+    z-index: -4;
+    background: radial-gradient(130% 125% at 12% 0%, #FFAD4F 0%, #F7941E 46%, #EB800C 100%);
+    box-shadow: 0 60px 100px -70px rgb(194 86 0 / .95), inset 0 1px 0 rgb(255 255 255 / .28);
+}
+.c-hero .stats-bg { z-index: -3; overflow: hidden; }
+.c-hero .stats-bg .b4, .c-hero .stats-tire { display: none; }
+.c-hero .stats-grain { opacity: .12; }
+.c-hero-art { z-index: -2; overflow: hidden; }
+
+img.hero-tire { position: absolute; top: -6.5rem; left: -11rem; width: 58rem; max-width: none; height: auto; opacity: .95; }
+@media (min-width: 1024px) { img.hero-tire { top: -8.5rem; left: -3rem; width: 78rem; } }
+
+.c-hero-carwrap { position: absolute; left: 0; right: 0; margin: 0 auto; top: 31%; width: 125%; margin-left: -12.5%; display: block; }
+@media (min-width: 640px) { .c-hero-carwrap { width: 92%; margin: 0 auto; top: 17%; } }
+@media (min-width: 1024px) { .c-hero-carwrap { width: min(54rem, 80%); top: 7%; } }
+img.c-hero-car { display: block; width: 100%; height: auto;
+    -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+
+/* copy */
+.c-hero-copy { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.c-hero h1.hero-title {
+    margin: 0 0 1.15rem; font-size: clamp(2.55rem, 1.05rem + 5.4vw, 5.15rem); line-height: .98; letter-spacing: -.03em;
+    font-weight: 800; font-variation-settings: "opsz" 60; max-width: 13.5em;
+}
+/* width in em, not ch: ch follows whichever font subset has loaded, and a 2 % margin let the text jump to 3 lines
+   for a frame while Google's latin / latin-ext files arrived (a layout shift). Same two lines, now with room to spare. */
+.c-hero p.hero-sub {
+    max-width: 26em; margin: 0 auto 2.1rem; font-size: clamp(1.06rem, .92rem + .45vw, 1.3rem); line-height: 1.5; font-weight: 500;
+    text-wrap: balance; text-shadow: 0 1px 16px rgb(150 62 0 / .35);
+}
+
+/* "Comandați": solid white, deeper-orange text, roll + shine kept, an arrow that loops down */
+.c-hero button.c-cta {
+    display: inline-flex; align-items: center; gap: 1rem; height: 3.75rem; padding: 0 .6rem 0 1.65rem; border-radius: 1.15rem;
+    background: #fff; color: var(--c-orange-text); font-weight: 800; font-size: 1.17rem; letter-spacing: -.01em; line-height: 1;
+    box-shadow: inset 0 -2px 0 rgb(15 23 42 / .06), 0 2px 6px -2px rgb(110 40 0 / .3), 0 24px 44px -20px rgb(110 40 0 / .7);
+    transition: transform .16s var(--ease-out), box-shadow .35s ease;
+}
+.c-hero .c-cta.cta-shine::after { background: linear-gradient(110deg, transparent 35%, rgb(247 148 30 / .22) 50%, transparent 65%); }
+.c-cta-ico { position: relative; width: 2.6rem; height: 2.6rem; border-radius: .85rem; display: grid; place-items: center; overflow: hidden;
+    background: rgb(247 148 30 / .14); color: var(--c-orange-text); }
+.c-cta-ico svg { grid-area: 1 / 1; width: 1.15rem; height: 1.15rem; transition: transform .5s var(--ease-out); }
+.c-cta-ico svg + svg { transform: translateY(-180%); }
+@media (hover: hover) and (pointer: fine) {
+    .c-hero button.c-cta:hover { box-shadow: inset 0 -2px 0 rgb(15 23 42 / .06), 0 2px 6px -2px rgb(110 40 0 / .3), 0 30px 54px -20px rgb(110 40 0 / .8); }
+    .c-cta:hover .c-cta-ico svg:first-child { transform: translateY(180%); }
+    .c-cta:hover .c-cta-ico svg + svg { transform: none; }
+}
+
+/* ------------------------------------------------------------------ stats over the hero's bottom edge */
+.c-hero .stats {
+    position: static; isolation: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; padding: 0; color: #fff;
+    margin-top: 3rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head av" "grid grid" "more more";
+    align-items: center; gap: 1.1rem .75rem;
+}
+.c-hero .stats-head { grid-area: head; margin: 0; text-align: left; }
+.c-hero .stats-head h2 { font-size: 1.5rem; line-height: 1.1; letter-spacing: -.025em; font-weight: 800; color: #fff; font-variation-settings: "opsz" 40; }
+.c-hero .stats-grid { grid-area: grid; gap: .75rem; }
+.c-hero .stats-foot { display: contents; }
+.c-hero .avatars { grid-area: av; justify-self: end; }
+.c-hero .stats-foot .btn-more { grid-area: more; justify-self: center; }
+
+.c-hero .stat {
+    height: 9.75rem; padding: 1.05rem 1.1rem; border-radius: 1.35rem;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(15 23 42 / .06), 0 22px 40px -26px rgb(124 45 18 / .6), 0 44px 70px -50px rgb(15 23 42 / .5);
+}
+.c-hero .stat-inner { gap: .75rem; }
+.c-hero .stat-icon { width: 2.6rem; height: 2.6rem; border-radius: .85rem; }
+.c-hero .stat-num { font-size: 2rem; letter-spacing: -.035em; }
+.c-hero .stat-label { font-size: .92rem; margin-top: .3rem; color: #64748b; font-weight: 600; }
+
+/* phone + tablet: the "see all works" button sits under the cards, on white, in brand orange */
+@media (max-width: 1023.98px) {
+    .c-hero .stats-foot .btn-more--light { background: var(--accent); color: #fff; }
+    .c-hero .stats-foot .btn-more--light .btn-more__icon { background: rgb(255 255 255 / .2); color: #fff; }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    .c-hero-box { --hang: 9.1rem; }
+    .c-hero .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .c-hero .stat { height: 10rem; }
+}
+@media (min-width: 1024px) {
+    .c-hero .stats { grid-template-areas: "head foot" "grid grid"; margin-top: 4.75rem; column-gap: 2rem; row-gap: 1.4rem; }
+    .c-hero .stats-head { display: flex; align-items: center; gap: 1.5rem; }
+    .c-hero .stats-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgb(255 255 255 / .6), rgb(255 255 255 / .12)); }
+    .c-hero .stats-head h2 { font-size: 1.65rem; }
+    .c-hero .stats-foot { display: flex; grid-area: foot; flex-direction: row; align-items: center; gap: 1.15rem; margin: 0; }
+    .c-hero .stats-grid { gap: 1.25rem; }
+    .c-hero .stat { height: 7.5rem; padding: 1.25rem 1.4rem; }
+    .c-hero .stat-inner { flex-direction: row; align-items: center; gap: 1.1rem; height: 100%; }
+    .c-hero .stat-icon { width: 3.3rem; height: 3.3rem; border-radius: 1rem; }
+    .c-hero .stat-num { font-size: 2.5rem; }
+    .c-hero .stat-label { margin-top: .15rem; }
+}
+
+/* ================================================================== benefits */
+.c-why { padding: 3.25rem 0 0; }
+@media (min-width: 768px) { .c-why { padding: 5.5rem 0 0; } }
+
+.c-why-card { display: grid; border-radius: 1.75rem; background: #fff; overflow: hidden; border: 1px solid #eef0f3;
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 50px 90px -60px rgb(15 23 42 / .45); }
+@media (min-width: 1024px) { .c-why-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); border-radius: 2rem; } }
+
+/* the works stack, bigger, on a warm tinted panel */
+.c-why-media { position: relative; isolation: isolate; overflow: hidden; padding: 2.5rem 1.25rem 1.6rem;
+    background: radial-gradient(85% 65% at 50% 40%, #FFF9F1 0%, #FFEDD6 52%, #FFDDB0 100%); }
+/* no side padding on desktop: the stack is sized as a share of the panel (below) so the cards behind it can fan out on hover
+   without being cut off by the panel edge on 1024-1279 px screens */
+@media (min-width: 1024px) { .c-why-media { padding: 3.75rem 0 2.5rem; display: flex; flex-direction: column; justify-content: center; } }
+img.c-why-tire { position: absolute; z-index: -1; left: -38%; bottom: -6%; width: 170%; max-width: none; height: auto; opacity: .55; mix-blend-mode: multiply; transform: rotate(-10deg); pointer-events: none; }
+.c-why-media::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 999px; background: radial-gradient(circle, rgb(255 255 255 / .9), rgb(255 255 255 / 0) 68%); pointer-events: none; }
+
+.c-why .stack { max-width: 18.5rem; aspect-ratio: 4 / 5; }
+@media (min-width: 640px) { .c-why .stack { max-width: 22rem; } }
+@media (min-width: 1024px) { .c-why .stack { max-width: min(25.5rem, 76%); } }
+.c-why .stack-card { border-radius: 1.5rem; background: #f3e3cf;
+    box-shadow: 0 1px 2px rgb(15 23 42 / .1), 0 34px 60px -32px rgb(124 45 18 / .6), 0 10px 20px -12px rgb(124 45 18 / .25); }
+/* the stack takes keyboard focus (arrow keys turn the cards) but fx.css removes its outline: give it a visible ring */
+.c-why .stack:focus-visible { outline: 2px solid var(--c-orange-text); outline-offset: 7px; border-radius: 1.85rem; }
+.c-why .stack-ui { margin-top: 1.75rem; }
+.c-why button.stack-btn { width: 2.75rem; height: 2.75rem; background: #fff; border-color: rgb(15 23 42 / .06); box-shadow: 0 8px 18px -10px rgb(124 45 18 / .5); }
+.c-why .stack-dots button { background: rgb(124 45 18 / .2); }
+.c-why .stack-dots button.on { background: var(--accent); }
+
+/* reasons */
+.c-why-body { padding: 2.1rem 1.25rem 1.9rem; }
+@media (min-width: 768px) { .c-why-body { padding: 3rem 2.75rem; } }
+@media (min-width: 1024px) { .c-why-body { padding: 3.75rem 3.5rem 3.5rem 3.25rem; display: flex; flex-direction: column; justify-content: center; } }
+.c-why-body > h2 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); line-height: 1.05; margin-bottom: 1.75rem; }
+.c-why .checks { display: grid; gap: 1.2rem; }
+@media (min-width: 768px) { .c-why .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem; row-gap: 1.6rem; } }
+/* small laptops: the text half of the card is too narrow for two columns (titles wrapped, 4-5 line descriptions) */
+@media (min-width: 1024px) and (max-width: 1279.98px) { .c-why .checks { grid-template-columns: minmax(0, 1fr); row-gap: 1.3rem; } }
+.c-check { display: flex; align-items: flex-start; gap: .9rem; }
+.c-check h3 { font-weight: 800; color: var(--c-ink); font-size: 1.04rem; letter-spacing: -.015em; line-height: 1.3; }
+.c-check p { margin-top: .25rem; font-size: .94rem; line-height: 1.55; color: var(--c-text); }
+.c-why .checks .check { width: 1.95rem; height: 1.95rem; box-shadow: 0 8px 16px -8px rgb(232 122 0 / .85); }
+
+/* the three promises: one row of icon cards attached under the reasons */
+.c-why-strip { padding: 0 1.25rem 1.5rem; }
+@media (min-width: 768px) { .c-why-strip { padding: 0 2.75rem 2.25rem; } }
+@media (min-width: 1024px) { .c-why-strip { grid-column: 1 / -1; padding: 1.75rem 2.5rem; background: #FAFAFB; border-top: 1px solid #eff1f4; } }
+.c-feats { display: grid; gap: .7rem; }
+@media (min-width: 640px) { .c-feats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; } }
+@media (min-width: 1024px) { .c-feats { gap: 1.1rem; } }
+.c-feats > .feat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .95rem; align-items: center; text-align: left;
+    padding: .95rem 1rem; border-radius: 1.2rem; background: #fff; border: 1px solid #edf0f4;
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 18px 32px -26px rgb(15 23 42 / .4); }
+.c-feat-ico { grid-row: span 2; width: 2.85rem; height: 2.85rem; border-radius: .9rem; display: grid; place-items: center;
+    background: linear-gradient(140deg, #FFB24A, #F7941E 55%, #E87A00); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 8px 18px -8px rgb(232 122 0 / .8); }
+.c-feat-ico img { width: 1.55rem; height: 1.55rem; filter: brightness(0) invert(1); }
+.c-feats > .feat h3 { font-weight: 800; font-size: 1rem; color: var(--c-ink); letter-spacing: -.015em; line-height: 1.25; }
+.c-feats > .feat p { font-size: .87rem; line-height: 1.45; color: var(--c-text); margin-top: .1rem; }
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    .c-feats > .feat { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; padding: 1.15rem 1.1rem 1.2rem; }
+    .c-feat-ico { grid-row: auto; margin-bottom: .9rem; }
+    .c-feats > .feat p { margin-top: .3rem; }
+}
+@media (min-width: 1024px) {
+    .c-feats > .feat { padding: 1.15rem 1.25rem; column-gap: 1.05rem; }
+    .c-feat-ico { width: 3.1rem; height: 3.1rem; border-radius: 1rem; }
+}
+.c-why-cta { margin-top: 2.1rem; }
+
+/* ================================================================== live stock picker: a calm band */
+.c-pick { position: relative; margin-top: 3.5rem; padding: 3.75rem 0 3.25rem;
+    background: linear-gradient(180deg, #F6F7F9 0%, #F2F3F6 100%); border-block: 1px solid #ebedf1; }
+@media (min-width: 768px) { .c-pick { margin-top: 6rem; padding: 6rem 0 5rem; } }
+.c-pick h2.c-pick-title { font-size: clamp(1.85rem, 1.15rem + 2.5vw, 2.9rem); line-height: 1.05; margin-bottom: .8rem; }
+.c-pick p.c-pick-lead { font-size: 1.06rem; color: var(--c-text); }
+.c-live { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1.15rem; padding: .5rem .95rem .5rem .8rem; border-radius: 999px;
+    background: #fff; border: 1px solid #e5e8ed; box-shadow: 0 8px 18px -14px rgb(15 23 42 / .4); font-size: .86rem; font-weight: 500; }
+.c-live-dot { position: relative; width: .55rem; height: .55rem; border-radius: 99px; background: #22c55e; flex-shrink: 0; }
+.c-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #22c55e; }
+@media (prefers-reduced-motion: no-preference) { .c-live-dot::after { animation: dotPing 2s var(--ease-out) infinite; } }
+
+#brandsSection input[type="search"] { height: 3.35rem; border-radius: 999px; border-color: #e1e5ea; background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 14px 28px -22px rgb(15 23 42 / .45); }
+#brandsSection .step-pill { box-shadow: 0 4px 10px -8px rgb(15 23 42 / .35); }
+#brandsSection .brand-circle { background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 16px 30px -20px rgb(15 23 42 / .38), inset 0 0 0 1px rgb(15 23 42 / .045); }
+#brandsSection .brand-circle.sm { box-shadow: 0 1px 4px rgb(0 0 0 / .12), inset 0 0 0 1px rgb(15 23 42 / .045); }
+@media (hover: hover) {
+    #brandsSection .brand-cell:hover .brand-circle { transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 0 0 2px var(--accent), 0 24px 38px -20px rgb(247 148 30 / .6); }
+}
+#brandsSection .brand-name { font-weight: 600; color: #475569; font-size: .84rem; }
+/* circles never outgrow their grid cell (5 columns of 10rem do not fit a tablet), six per row on wide screens */
+#brandsSection .brand-circle:not(.sm), #brandsSection .sk { max-width: 100%; height: auto; aspect-ratio: 1 / 1; }
+@media (min-width: 1280px) { #brandsSection .brand-circle:not(.sm), #brandsSection .sk { width: 9.75rem; } }
+#brandsSection .choice, #brandsSection .row-choice, #brandsSection .mat { border-color: #e4e7ec; }
+#brandsSection .photo-frame { box-shadow: 0 30px 60px -44px rgb(15 23 42 / .45); }
+#brandsSection #pickSummary > div { background: #fff; border-color: #e4e7ec; box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 24px 44px -34px rgb(15 23 42 / .45); }
+
+/* ================================================================== FAQ: sticky heading, answers on the right */
+.c-faq { padding: 4rem 0 1rem; }
+@media (min-width: 768px) { .c-faq { padding: 6.5rem 0 2rem; } }
+.c-faq-grid { display: grid; gap: 1.75rem; }
+@media (min-width: 1024px) {
+    .c-faq-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4.5rem; align-items: start; }
+    .c-faq-head { position: sticky; top: 6.75rem; }
+}
+.c-faq-head h2 { font-size: clamp(2.1rem, 1.2rem + 3vw, 3.5rem); line-height: 1.02; }
+.c-faq-head p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.55; color: var(--c-text); max-width: 30ch; }
+.c-faq-list { display: grid; gap: .7rem; }
+.c-faq .faq-item { border-radius: 1.25rem; border-color: #eceff3; }
+.c-faq .faq-q h3 { font-weight: 700; font-size: 1.03rem; letter-spacing: -.01em; line-height: 1.35; padding-right: .5rem; }
+@media (min-width: 768px) { .c-faq .faq-q { padding: 1.35rem 1.5rem; } }
+
+/* ================================================================== location: big map, card floating over its corner */
+.c-loc { padding: 4rem 0 0; }
+@media (min-width: 768px) { .c-loc { padding: 6rem 0 0; } }
+.c-loc-head { margin-bottom: 1.6rem; }
+@media (min-width: 768px) { .c-loc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 2.25rem; } }
+.c-loc-head h2 { font-size: clamp(2.1rem, 1.2rem + 3vw, 3.5rem); line-height: 1.02; }
+.c-loc-head p { margin-top: .8rem; font-size: 1.08rem; color: var(--c-text); }
+@media (min-width: 768px) { .c-loc-head p { margin: 0 0 .35rem; } }
+
+.c-loc-stage { position: relative; }
+.c-map { position: relative; isolation: isolate; height: 20rem; border-radius: 1.5rem; overflow: hidden;
+    background: #e6eaef linear-gradient(135deg, #eef1f4 0%, #e3e8ee 100%); box-shadow: var(--c-shadow-card); }
+.c-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (min-width: 640px) { .c-map { height: 26rem; } }
+@media (min-width: 1024px) { .c-map { height: 38rem; border-radius: 2rem; } }
+
+.c-loc-card { position: relative; margin-top: 1rem; padding: 1.4rem 1.3rem 1.3rem; border-radius: 1.5rem; background: #fff; border: 1px solid #eef0f3; box-shadow: var(--c-shadow-card); }
+@media (min-width: 1024px) {
+    /* top-right: Google's own place card lives top-left, its controls and attribution along the bottom */
+    .c-loc-card { position: absolute; top: 2rem; right: 2rem; width: 26rem; margin: 0; padding: 1.9rem 1.9rem 1.75rem; border-color: rgb(255 255 255 / .7);
+        box-shadow: 0 2px 6px rgb(15 23 42 / .08), 0 60px 100px -40px rgb(15 23 42 / .6); }
+}
+.c-loc-card > h3 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.025em; color: var(--c-ink); margin-bottom: 1.35rem; font-variation-settings: "opsz" 48; }
+.c-loc-rows { display: grid; gap: 1.05rem; }
+.c-loc-row { display: flex; align-items: flex-start; gap: .9rem; }
+.c-loc-ico { width: 2.45rem; height: 2.45rem; border-radius: .85rem; display: grid; place-items: center; flex-shrink: 0; color: #fff;
+    background: linear-gradient(140deg, #FFB24A, #F7941E 55%, #E87A00); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 8px 18px -8px rgb(232 122 0 / .8); }
+.c-loc-ico svg { width: 1.05rem; height: 1.05rem; }
+.c-loc-txt { flex: 1; min-width: 0; padding-top: .1rem; position: relative; }
+.c-loc-txt:has(.copy-btn) { padding-right: 2.25rem; }
+.c-loc-txt .copy-btn { position: absolute; top: -.1rem; right: -.4rem; float: none; margin: 0; }
+.c-loc-txt h4 { font-weight: 800; color: var(--c-ink); letter-spacing: -.01em; }
+.c-loc-txt p { font-size: .94rem; color: var(--c-text); line-height: 1.5; margin-top: .1rem; }
+.c-loc-txt p:has(.copy-btn) { text-wrap: balance; }
+a.c-loc-tel { display: inline-block; margin-top: .1rem; font-size: .97rem; font-weight: 700; color: var(--c-orange-text); }
+@media (hover: hover) { a.c-loc-tel:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.c-loc-go { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #eef0f3; }
+/* narrow phones (360 px): drop the label's balancing indent so "Deschide în Google Maps" stays on one line */
+@media (max-width: 399.98px) { .c-loc-go .btn-more__label { padding-left: 0; } }
+
+/* ================================================================== question form: heading left, fields right */
+.c-ask { padding: 4rem 0 4.5rem; }
+@media (min-width: 768px) { .c-ask { padding: 6rem 0 6.5rem; } }
+.c-ask-box { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 1.6rem; padding: 2.4rem 1.35rem 2.5rem; border-radius: 1.75rem; color: #fff;
+    background: radial-gradient(120% 140% at 0% 0%, #FFAB4C 0%, #F7941E 45%, #EB800C 100%); box-shadow: 0 50px 90px -60px rgb(194 86 0 / .9), inset 0 1px 0 rgb(255 255 255 / .28); }
+@media (min-width: 640px) { .c-ask-box { padding: 3rem 2.5rem; } }
+@media (min-width: 1024px) { .c-ask-box { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 4rem; padding: 4.75rem 4.5rem; border-radius: 2rem; } }
+img.c-ask-tire { position: absolute; z-index: -1; top: -3rem; left: -9rem; width: 56rem; max-width: none; height: auto; opacity: .55; pointer-events: none; }
+img.c-ask-car { position: absolute; z-index: -1; right: -2.5rem; bottom: -3.75rem; width: 15rem; height: auto; pointer-events: none; }
+@media (min-width: 1024px) { img.c-ask-car { right: 2.5rem; bottom: -6.25rem; width: 21rem; } }
+.c-ask .c-ask-head h2 { font-size: clamp(1.85rem, 1.1rem + 2.6vw, 3.05rem); line-height: 1.05; color: #fff; text-align: left; }
+.c-ask-fields { display: grid; gap: .8rem; }
+.c-ask .field input { width: 100%; height: 3.65rem; padding: 0 1.3rem; border: 0; border-radius: 1.1rem; background: #fff; color: var(--c-ink); font-size: 1.03rem;
+    box-shadow: 0 16px 32px -22px rgb(110 40 0 / .6); transition: box-shadow .2s ease; }
+.c-ask .field input::placeholder { color: #8a93a2; }
+.c-ask .field input:focus { outline: none; box-shadow: 0 0 0 3px rgb(255 255 255 / .6), 0 16px 32px -22px rgb(110 40 0 / .6); }
+.c-ask-send { margin-top: 1.3rem; text-align: left; }
+.c-ask button.send-btn { height: 3.6rem; padding: 0 2.5rem; border-radius: 1.1rem; font-size: 1.08rem; font-weight: 800; color: var(--c-orange-text);
+    box-shadow: inset 0 -2px 0 rgb(15 23 42 / .06), 0 22px 40px -20px rgb(110 40 0 / .7); }
+.c-ask .send-btn .send-check { color: var(--c-orange-text); }
+
+/* ================================================================== footer: light, tidy columns */
+.c-foot { background: #F8F9FB; border-top: 1px solid var(--c-line); color: var(--c-text); }
+.c-foot-grid { display: grid; gap: 2.25rem; padding: 3.25rem 0 2.75rem; }
+@media (min-width: 640px) { .c-foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem 3rem; padding: 4rem 0 3.25rem; } .c-foot-about { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .c-foot-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr) minmax(0, 1.15fr); gap: 3.5rem; padding: 4.5rem 0 3.75rem; } .c-foot-about { grid-column: auto; } }
+.c-foot h3 { font-size: 1rem; font-weight: 800; color: var(--c-ink); letter-spacing: -.01em; margin-bottom: 1.05rem; }
+.c-foot-about p { font-size: .98rem; line-height: 1.65; max-width: 36ch; }
+.c-foot a.block { font-size: .98rem; color: var(--c-text); transition: background-size .35s var(--ease-out), color .2s ease; }
+@media (hover: hover) { .c-foot a.block:hover { color: var(--c-ink); } }
+.c-foot-contact { display: grid; gap: 1rem; font-size: .98rem; line-height: 1.55; }
+.c-foot-contact strong { color: var(--c-ink); font-weight: 700; }
+a.c-foot-tel { color: var(--c-orange-text); font-weight: 700; }
+@media (hover: hover) { a.c-foot-tel:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.c-foot-bar { border-top: 1px solid var(--c-line); }
+.c-foot-bar-in { display: flex; flex-direction: column; align-items: center; gap: .9rem; padding: 1.25rem 0; }
+@media (min-width: 640px) { .c-foot-bar-in { flex-direction: row; justify-content: space-between; } }
+/* the floating contact button owns the bottom-right corner: up to ~1340 px it covered Instagram / TikTok at the end
+   of the page, so there the icons sit right after the copyright (as on today's site) */
+@media (min-width: 640px) and (max-width: 1359.98px) { .c-foot-bar-in { justify-content: flex-start; gap: 1.5rem; } }
+.c-foot-bar p { font-size: .86rem; color: #7b8494; }
+.c-foot-social { display: flex; gap: .55rem; }
+.c-foot-social a { width: 2.45rem; height: 2.45rem; border-radius: 999px; display: grid; place-items: center; color: #64748b; background: #fff; border: 1px solid #e3e7ec;
+    transition: color .2s ease, border-color .2s ease, transform .16s var(--ease-out); }
+.c-foot-social a:active { transform: scale(.94); }
+@media (hover: hover) { .c-foot-social a:hover { color: var(--c-orange-text); border-color: rgb(247 148 30 / .55); } }
+.c-foot-social svg { width: 1.05rem; height: 1.05rem; }
+.c-foot-credit { border-top: 1px solid var(--c-line); padding: .9rem 0; text-align: center; }
+.c-foot-credit a { font-size: .78rem; color: #94a3b8; transition: color .2s ease; }
+@media (hover: hover) { .c-foot-credit a:hover { color: #475569; } }
+
+/* keyboard focus stays visible on the orange blocks */
+.c-hero-copy :focus-visible, .c-hero .avatars :focus-visible, .c-ask-box :focus-visible { outline-color: #fff; }
+@media (min-width: 1024px) { .c-hero .stats-foot .btn-more:focus-visible { outline-color: #fff; } }
+
+/* ================================================================== motion (transform / opacity only) */
+@media (prefers-reduced-motion: no-preference) {
+    /* the blurred car glides in once */
+    img.c-hero-car { animation: cCarIn 1.5s var(--ease-out) .05s both; }
+    @keyframes cCarIn { from { opacity: 0; transform: translate3d(8%, 0, 0) scale(.94); } }
+}
+/* where the browser can tie animation to scroll: the car sinks and grows a little as the hero leaves */
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .c-hero-carwrap { animation: cCarDrift linear both; animation-timeline: scroll(root); animation-range: 0 85vh; }
+        @keyframes cCarDrift { to { transform: translate3d(0, 4.5rem, 0) scale(1.07); } }
+        img.c-why-tire { animation: cTireDrift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+        @keyframes cTireDrift { from { transform: translate3d(-4%, 3%, 0) rotate(-10deg); } to { transform: translate3d(5%, -4%, 0) rotate(-7deg); } }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .c-cta-ico svg { transition: none; }
+}

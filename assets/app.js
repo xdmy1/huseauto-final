@@ -79,6 +79,7 @@ function getAdjustedPrice(product, selectedModel = "") {
 
 // Utility functions
 function showToast(message, type = 'success') {
+    if (window.FX) return window.FX.toast(message, { type });
     const toastContainer = document.getElementById('toastContainer');
     if (!toastContainer) return;
 
@@ -1007,7 +1008,8 @@ function placeOrder() {
 
 // Form handlers
 function initForms() {
-    const forms = document.querySelectorAll('#questionForm');
+    // forms marked data-fx-form are handled (and really sent) by assets/fx.js
+    const forms = document.querySelectorAll('#questionForm:not([data-fx-form])');
     forms.forEach(form => {
         form.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -1061,6 +1063,7 @@ function initFAQ() {
 
 // Mobile menu functionality
 function initMobileMenu() {
+    if (window.FX) return; // assets/fx.js runs the animated menu
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
     

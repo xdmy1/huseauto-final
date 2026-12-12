@@ -57,6 +57,17 @@
       "permanent": false
     }
   ],
+  "headers": [
+    {
+      "source": "/index-(a|b|c).html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/poza/mic/([0-9a-f]{32})\\.jpg",

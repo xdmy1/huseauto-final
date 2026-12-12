@@ -11,6 +11,8 @@
     <meta name="author" content="AutoHuse.md">
     
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>document.documentElement.classList.add('fx');setTimeout(function(){if(!window.FX)document.documentElement.classList.remove('fx')},3000);</script>
+    <link rel="stylesheet" href="assets/fx.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
@@ -915,7 +917,7 @@
             <div class="max-w-[1200px] mx-auto px-4 md:px-6">
                 <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div class="flex items-center gap-4">
-                        <p class="text-xs md:text-sm text-slate-500">© 2025 Toate drepturile rezervate.</p>
+                        <p class="text-xs md:text-sm text-slate-500">© <span data-year>2026</span> Toate drepturile rezervate.</p>
                     </div>
                     <div class="flex items-center gap-3">
                         <a href="https://www.instagram.com/autohusemd/" target="_blank" rel="noopener noreferrer" class="w-6 h-6 text-slate-400 hover:text-[#F7941E] transition-colors" aria-label="Instagram">
@@ -946,7 +948,7 @@
     </footer>
 
     <!-- Floating Social Media Buttons -->
-    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
+    <div id="socialFloat" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
         <!-- Instagram Button -->
         <a href="https://www.instagram.com/autohusemd/" 
            target="_blank" 
@@ -982,6 +984,7 @@
         </a>
     </div>
 
+    <script src="assets/fx.js"></script>
     <script>
         // Lightbox functionality
         function openLightbox(imageSrc) {
@@ -1030,6 +1033,7 @@
 
         // Mobile menu functionality
         function initMobileMenu() {
+            if (window.FX) return; // assets/fx.js runs the animated menu
             const mobileMenuBtn = document.getElementById('mobileMenuBtn');
             const mobileMenu = document.getElementById('mobileMenu');
             
