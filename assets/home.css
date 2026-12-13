@@ -1,6 +1,6 @@
-/* Homepage layout variant C (preview). Loaded after fx.css on index-c.html only.
-   "Refined classic": today's orange boxed hero, taller and bolder, the stats riding over its bottom edge;
-   the rest regrouped into calmer, deeper blocks. Everything is scoped to the c-* blocks of index-c.html. */
+/* Homepage layout (index.html), loaded after fx.css. Chosen on 13 Dec 2026 from three variants ("C, refined classic"):
+   the orange boxed hero, taller and bolder, with the stat cards riding over its bottom edge; the rest regrouped
+   into calmer, deeper blocks. Everything is scoped to the c-* blocks of index.html. */
 
 :root {
     --c-ink: #0f172a;

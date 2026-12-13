@@ -55,17 +55,11 @@
       "source": "/netlify.toml",
       "destination": "/",
       "permanent": false
-    }
-  ],
-  "headers": [
+    },
     {
       "source": "/index-(a|b|c).html",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
