@@ -60,6 +60,11 @@
       "source": "/index-(a|b|c).html",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/scripts/(.*)",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [

@@ -163,10 +163,10 @@ async function loadCatalog() {
     
     try {
         // Try relative path first (works for GitHub Pages)
-        const response = await fetch('assets/catalog.json');
+        const response = await fetch('/assets/catalog.json');
         if (!response.ok) {
             // Fallback with dot prefix
-            const response2 = await fetch('./assets/catalog.json');
+            const response2 = await fetch('/assets/catalog.json');
             window.__catalog = await response2.json();
         } else {
             window.__catalog = await response.json();

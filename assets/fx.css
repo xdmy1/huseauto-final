@@ -483,3 +483,9 @@ footer a.block { width: fit-content; }
 .fx .stack:not(.in) .stack-card { opacity: 0; transform: translateY(40px) scale(.9); }
 /* phones: room under the footer so the contact button never covers its icons */
 @media (max-width: 767.98px) { body > footer { padding-bottom: 4.5rem; } }
+/* language switch RO / RU (in the nav; the phone copy sits next to the burger) */
+.lang-sw { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; font-size: .78rem; font-weight: 800; line-height: 1; }
+.lang-sw > * { padding: .38rem .6rem; border-radius: 999px; color: #64748b; letter-spacing: .02em; transition: color .2s ease, background-color .2s ease; }
+.lang-sw > .on { background: #0f172a; color: #fff; }
+.lang-sw > a:hover { color: #0f172a; background: #f1f5f9; }
+.fx-links .lang-sw { margin-left: .25rem; }

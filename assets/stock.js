@@ -6,7 +6,7 @@
     const WHATSAPP = '37360607028';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const price = (n) => n.toLocaleString('ro-RO').replace(/\./g, ' ') + ' lei';
+    const price = (n) => n.toLocaleString('ro-RO').replace(/\./g, ' ') + ' ' + T.currency;
     // every photo also has a 200 px copy (~10 KB instead of ~230 KB)
     const thumb = (url) => url.replace('/poza/', '/poza/mic/');
     const plural = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many}`;
@@ -16,6 +16,68 @@
     const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const lead = (t) => { if (FX()) FX().swapText($('stepLead'), t); else $('stepLead').textContent = t; };
     const ARROWS = '<span class="btn-more__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+    // ---------- language: Romanian by default, Russian on the /ru/ pages (<html lang="ru">) ----------
+    const RU = /^ru/i.test(document.documentElement.lang || '');
+    const ruPl = (n, one, few, many) => { const a = n % 10, h = n % 100; return `${n} ${a === 1 && h !== 11 ? one : a >= 2 && a <= 4 && (h < 12 || h > 14) ? few : many}`; };
+    const T = RU ? {
+        leads: ['Выберите марку автомобиля', 'Выберите модель и годы выпуска', 'Выберите материал и цвет'],
+        steps: ['Марка', 'Модель и годы', 'Чехол'],
+        currency: 'лей',
+        models: (n) => ruPl(n, 'модель', 'модели', 'моделей'),
+        colorsInStock: (n) => `${ruPl(n, 'цвет', 'цвета', 'цветов')} в наличии`,
+        sharedNote: (n) => `${ruPl(n, 'цвет', 'цвета', 'цветов')} в наличии. Точный цвет уточним в WhatsApp.`,
+        noStockNote: 'Этого материала нет в наличии для вашего автомобиля. Выберите цвет и узнайте цену.',
+        inStock: 'в наличии', notInStock: 'нет в наличии', onOrder: 'под заказ', ask: 'Узнать цену',
+        tileOk: 'В наличии', colorAria: (n, ok) => `Цвет ${n}${ok ? ', в наличии' : ', узнать цену'}`, noPhoto: 'нет фото',
+        last: 'Последние штуки в наличии', inStockCap: 'В наличии', order: 'Заказать в WhatsApp',
+        delivery: 'Доставка со склада поставщика: 3–4 недели.', onOrderWeeks: 'Под заказ, 3–6 недель', askWa: 'Узнать цену в WhatsApp',
+        msgStock: (car, mat, code, cost, photo) => `Здравствуйте! Хочу чехлы из наличия:\nАвтомобиль: ${car}\nМатериал: ${mat}\nКод: ${code}${cost ? `\nЦена: ${cost} лей` : '\nХочу узнать цену.'}${photo ? '\nФото: ' + location.origin + photo : ''}`,
+        msgAsk: (car, mat, color) => `Здравствуйте! Хочу узнать цену на чехлы:\nАвтомобиль: ${car}\nМатериал: ${mat}${color ? '\nЦвет: ' + location.origin + color : ''}`,
+        slow: 'Поставщик отвечает медленнее обычного, ещё немного…',
+        updated: 'Наличие обновлено: ', realtime: 'Наличие в реальном времени', unavailable: 'Наличие сейчас недоступно',
+    } : {
+        leads: ['Alege marca mașinii', 'Alege modelul și anii', 'Alege materialul și culoarea'],
+        steps: ['Marca', 'Model și anii', 'Husa'],
+        currency: 'lei',
+        models: (n) => plural(n, 'model', 'modele'),
+        colorsInStock: (n) => plural(n, 'culoare', 'culori') + ' în stoc',
+        sharedNote: (n) => `${plural(n, 'culoare', 'culori')} în stoc. Culoarea exactă o stabilim pe WhatsApp.`,
+        noStockNote: 'Acest material nu e în stoc pentru mașina ta. Alege culoarea și solicită prețul.',
+        inStock: 'în stoc', notInStock: 'nu e în stoc', onOrder: 'la comandă', ask: 'Solicită preț',
+        tileOk: 'În stoc', colorAria: (n, ok) => `Culoarea ${n}${ok ? ', în stoc' : ', solicită preț'}`, noPhoto: 'fără poză',
+        last: 'Ultimele bucăți în stoc', inStockCap: 'În stoc', order: 'Comandă pe WhatsApp',
+        delivery: 'Livrare din stocul furnizorului: 3–4 săptămâni.', onOrderWeeks: 'La comandă, 3–6 săptămâni', askWa: 'Solicită preț pe WhatsApp',
+        msgStock: (car, mat, code, cost, photo) => `Bună ziua! Vreau huse din stoc:\nMașina: ${car}\nMaterial: ${mat}\nCod: ${code}${cost ? `\nPreț: ${cost} lei` : '\nVreau să aflu prețul.'}${photo ? '\nPoza: ' + location.origin + photo : ''}`,
+        msgAsk: (car, mat, color) => `Bună ziua! Vreau să aflu prețul pentru huse:\nMașina: ${car}\nMaterial: ${mat}${color ? '\nCuloarea: ' + location.origin + color : ''}`,
+        slow: 'Furnizorul răspunde mai greu acum, mai durează puțin...',
+        updated: 'Stoc actualizat: ', realtime: 'Stoc în timp real', unavailable: 'Stocul nu e disponibil acum',
+    };
+    // the feed arrives in Romanian: on Russian pages its words are shown in Russian (identity on Romanian pages)
+    const RU_DESC = [['cu cotieră spate', 'с задним подлокотником'], ['fără cotieră spate', 'без заднего подлокотника'],
+        ['înainte de facelift', 'до рестайлинга'], ['se potrivește și:', 'подходит также:'], ['cu airbag în spătare', 'с airbag в спинках'],
+        ['fără măsuțe', 'без столиков'], ['fără tetiere', 'без подголовников'], ['versiune lungă', 'удлинённая версия'],
+        ['spătar întreg', 'цельная спинка'], ['spătar', 'спинка'], ['echipare', 'комплектация'], ['facelift', 'рестайлинг'],
+        ['Hatchback', 'хэтчбек'], ['Sedan', 'седан'], ['Combi', 'универсал'], ['Coupé', 'купе']];
+    const desc = (d) => (!RU || !d ? d : RU_DESC.reduce((a, [ro, ru]) => a.split(ro).join(ru), d)
+        .replace(/(\d+) uși/g, '$1 дв.').replace(/(\d+) locuri/g, (m0, n) => ruPl(+n, 'место', 'места', 'мест')));
+    const yr = (y) => (!RU || !y ? y : y.replace(/^din (\d{4})/, 'с $1').replace('Toți anii', 'Все годы'));
+    const bn = (n) => (RU ? ({ Universale: 'Универсальные', Camioane: 'Грузовики' }[n] || n) : n);
+    const MAT_RU = { e: 'Экокожа', r: 'Экокожа ромб', a: 'Алькантара', ar: 'Алькантара ромб', v: 'Экокожа + велюр', lm: 'Литой модуль (экокожа)', lma: 'Литой модуль (алькантара)', u: 'Универсальные' };
+    const matName = (x) => (RU && MAT_RU[x.k]) || x.n;
+    // Russian visitors often type brands in Cyrillic: „шкода” finds Škoda
+    const RU_ALIAS = { 'шкода': 'skoda', 'тойота': 'toyota', 'фольксваген': 'volkswagen', 'фольц': 'volkswagen', 'мерседес': 'mercedes', 'ауди': 'audi', 'бмв': 'bmw',
+        'хендай': 'hyundai', 'хёндай': 'hyundai', 'хундай': 'hyundai', 'киа': 'kia', 'рено': 'renault', 'пежо': 'peugeot', 'ситроен': 'citroen', 'опель': 'opel', 'форд': 'ford',
+        'ниссан': 'nissan', 'мазда': 'mazda', 'лада': 'lada', 'ваз': 'lada', 'дачия': 'dacia', 'дача': 'dacia', 'шевроле': 'chevrolet', 'мицубиси': 'mitsubishi', 'митсубиси': 'mitsubishi',
+        'сузуки': 'suzuki', 'хонда': 'honda', 'лексус': 'lexus', 'вольво': 'volvo', 'джили': 'geely', 'чери': 'chery', 'хавал': 'haval', 'субару': 'subaru', 'фиат': 'fiat',
+        'сеат': 'seat', 'инфинити': 'infiniti', 'ленд': 'land rover', 'рендж': 'land rover', 'порше': 'porsche', 'джип': 'jeep', 'додж': 'dodge', 'крайслер': 'chrysler',
+        'газ': 'gaz', 'уаз': 'uaz', 'дэу': 'daewoo', 'дэо': 'daewoo', 'равон': 'ravon', 'лифан': 'lifan', 'бид': 'byd', 'тесла': 'tesla', 'смарт': 'smart', 'мини': 'mini',
+        'ивеко': 'iveco', 'чанган': 'changan', 'омода': 'omoda', 'джетур': 'jetour', 'танк': 'tank', 'москвич': 'moskvich', 'грейт': 'great wall', 'санг': 'ssangyong', 'ссанг': 'ssangyong' };
+    const brandQueries = (q) => {
+        if (!RU || !/[а-яё]/.test(q)) return [q];
+        const hits = Object.keys(RU_ALIAS).filter((k) => k.startsWith(q) || q.startsWith(k)).map((k) => RU_ALIAS[k]);
+        return hits.length ? hits : [q];
+    };
+    const abs = (u) => (/^(\/|https?:)/.test(u) ? u : '/' + u.replace(/^\.\//, ''));
     let lastStep = 0;            // 1 brand, 2 model, 3 cover: decides the slide direction
     let brandsBuiltFor = null;   // brand circles are built once per stock load, then only filtered
     let lastPrice = null;        // the price pops only when it changes
@@ -63,7 +125,7 @@
     }
     window.addEventListener('popstate', () => { readUrl(); render(); });
     // „Mașini” in the menu = this picker: back to the brand step and scroll to it
-    document.querySelectorAll('a[href="/#brandsSection"]').forEach((a) => a.addEventListener('click', (e) => {
+    document.querySelectorAll('a[href$="#brandsSection"]').forEach((a) => a.addEventListener('click', (e) => {
         e.preventDefault();
         if (FX()) FX().closeMenu(); else $('mobileMenu')?.classList.add('hidden');
         if (data && state.brand) go({ brand: null, model: null, variant: null }, { keepScroll: true });
@@ -97,16 +159,16 @@
         else if (!m || !v) { state.model = state.variant = null; }
 
         renderSteps(b, m, v);
-        if (!b) { lead('Alege marca mașinii'); renderBrands(); show('stepBrand'); }
-        else if (!m || !v) { lead('Alege modelul și anii'); renderModels(b, true); show('stepModel'); }
-        else { lead('Alege materialul și culoarea'); renderCover(b, m, v); show('stepCover'); placeRing(true); }
+        if (!b) { lead(T.leads[0]); renderBrands(); show('stepBrand'); }
+        else if (!m || !v) { lead(T.leads[1]); renderModels(b, true); show('stepModel'); }
+        else { lead(T.leads[2]); renderCover(b, m, v); show('stepCover'); placeRing(true); }
     }
 
     function renderSteps(b, m, v) {
         const steps = [
-            { n: 1, label: b ? b.n : 'Marca', done: !!b, click: () => go({ brand: null, model: null, variant: null }) },
-            { n: 2, label: m && v ? `${m.n} · ${v.y}` : 'Model și anii', done: !!(m && v), click: b ? () => go({ model: null, variant: null }) : null },
-            { n: 3, label: 'Husa', done: false, click: null },
+            { n: 1, label: b ? bn(b.n) : T.steps[0], done: !!b, click: () => go({ brand: null, model: null, variant: null }) },
+            { n: 2, label: m && v ? `${m.n} · ${yr(v.y)}` : T.steps[1], done: !!(m && v), click: b ? () => go({ model: null, variant: null }) : null },
+            { n: 3, label: T.steps[2], done: false, click: null },
         ];
         const current = !b ? 1 : !(m && v) ? 2 : 3;
         $('steps').innerHTML = steps.map((s, i) => {
@@ -126,8 +188,8 @@
     function brandCircle(b, size) {
         const logo = logos[b.n];
         return logo
-            ? `<img src="${esc(logo)}" alt="${esc(b.n)}" class="w-3/5 h-3/5 object-contain" loading="lazy">`
-            : `<span class="brand-word ${size === 'sm' ? 'text-[11px]' : ''}">${esc(b.n)}</span>`;
+            ? `<img src="${esc(logo)}" alt="${esc(bn(b.n))}" class="w-3/5 h-3/5 object-contain" loading="lazy">`
+            : `<span class="brand-word ${size === 'sm' ? 'text-[11px]' : ''}">${esc(bn(b.n))}</span>`;
     }
 
     function renderBrands() {
@@ -139,9 +201,9 @@
             const list = [...data.brands].sort((a, b) => end(a) - end(b) || a.n.localeCompare(b.n, 'ro'));
             grid.innerHTML = list.map((b) => {
                 const n = brandColors(b);
-                return `<button type="button" class="brand-cell" data-brand="${esc(b.n)}" aria-label="${esc(b.n)}">
+                return `<button type="button" class="brand-cell" data-brand="${esc(b.n)}" aria-label="${esc(bn(b.n))}">
                     <span class="brand-circle ${n ? '' : 'is-empty'}">${brandCircle(b)}</span>
-                    ${logos[b.n] ? `<span class="brand-name">${esc(b.n)}</span>` : ''}
+                    ${logos[b.n] ? `<span class="brand-name">${esc(bn(b.n))}</span>` : ''}
                 </button>`;
             }).join('');
             grid.querySelectorAll('[data-brand]').forEach((el, i) => {
@@ -154,10 +216,11 @@
             if (FX()) setTimeout(() => grid.querySelectorAll('.cell-in').forEach((el) => el.classList.remove('cell-in')), 1500);
         }
         const q = norm($('brandSearch').value.trim());
+        const qs = brandQueries(q);
         const cells = [...grid.children];
         const apply = () => {
             let shown = 0;
-            for (const el of cells) { const ok = !q || norm(el.dataset.brand).includes(q); el.hidden = !ok; if (ok) shown++; }
+            for (const el of cells) { const name = norm(el.dataset.brand + ' ' + bn(el.dataset.brand)); const ok = !q || qs.some((x) => name.includes(x)); el.hidden = !ok; if (ok) shown++; }
             $('brandEmpty').classList.toggle('hidden', shown > 0);
         };
         // visible grid: the remaining logos glide into their new places
@@ -168,17 +231,17 @@
     function renderModels(b, enter) {
         const all = b.m.flatMap((m) => m.v.map((v) => ({ m, v })));
         $('modelBrandBadge').innerHTML = `<span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
-            <div><div class="font-black text-xl">${esc(b.n)}</div><div class="text-sm text-slate-500">${plural(all.length, 'model', 'modele')}</div></div>`;
+            <div><div class="font-black text-xl">${esc(bn(b.n))}</div><div class="text-sm text-slate-500">${T.models(all.length)}</div></div>`;
         const q = norm($('modelSearch').value.trim());
-        const list = all.filter(({ m, v }) => !q || norm(`${m.n} ${v.y} ${v.d} ${v.o}`).includes(q));
+        const list = all.filter(({ m, v }) => !q || norm(`${m.n} ${v.y} ${v.d} ${v.o} ${yr(v.y)} ${desc(v.d)}`).includes(q));
         $('modelEmpty').classList.toggle('hidden', list.length > 0);
         $('modelGrid').innerHTML = list.map(({ m, v }) => {
             const n = variantColors(v);
             return `<button type="button" class="choice ${n ? '' : 'is-empty'}" data-model="${esc(m.n)}" data-v="${esc(v.id)}">
                 <span class="font-bold text-slate-900 text-base leading-tight">${esc(m.n)}</span>
-                <span class="text-sm font-semibold text-slate-700 mt-1">${esc(v.y)}</span>
-                ${v.d ? `<span class="text-xs text-slate-500 mt-0.5">${esc(v.d)}</span>` : ''}
-                <span class="badge ${n ? 'ok' : 'no'} mt-2">${n ? 'în stoc' : 'nu e în stoc'}</span>
+                <span class="text-sm font-semibold text-slate-700 mt-1">${esc(yr(v.y))}</span>
+                ${v.d ? `<span class="text-xs text-slate-500 mt-0.5">${esc(desc(v.d))}</span>` : ''}
+                <span class="badge ${n ? 'ok' : 'no'} mt-2">${n ? T.inStock : T.notInStock}</span>
             </button>`;
         }).join('');
         $('modelGrid').querySelectorAll('[data-v]').forEach((el, i) => {
@@ -205,8 +268,8 @@
         }
 
         $('coverTitle').innerHTML = `<div class="flex items-center gap-3"><span class="brand-circle sm">${brandCircle(b, 'sm')}</span>
-            <div class="min-w-0"><div class="font-black text-xl leading-tight">${esc(b.n)} ${esc(m.n)} <span class="text-slate-400 font-bold">· ${esc(v.y)}</span></div>
-            ${v.d ? `<div class="text-sm text-slate-600 truncate">${esc(v.d)}</div>` : ''}</div></div>`;
+            <div class="min-w-0"><div class="font-black text-xl leading-tight">${esc(bn(b.n))} ${esc(m.n)} <span class="text-slate-400 font-bold">· ${esc(yr(v.y))}</span></div>
+            ${v.d ? `<div class="text-sm text-slate-600 truncate">${esc(desc(v.d))}</div>` : ''}</div></div>`;
 
         $('materialList').innerHTML = mats.map((x) => {
             const n = (v.s[x.k] || []).length;
@@ -214,10 +277,10 @@
             return `<button type="button" role="radio" aria-checked="${sel}" class="mat ${sel ? 'sel' : ''}" data-mat="${x.k}">
                 <span class="radio"></span>
                 <span class="min-w-0 flex-1 text-left">
-                    <span class="block font-bold text-slate-900 leading-tight">${esc(x.n)}</span>
-                    <span class="block text-xs ${n ? 'text-green-700' : 'text-slate-400'} mt-0.5">${n ? plural(n, 'culoare', 'culori') + ' în stoc' : 'la comandă'}</span>
+                    <span class="block font-bold text-slate-900 leading-tight">${esc(matName(x))}</span>
+                    <span class="block text-xs ${n ? 'text-green-700' : 'text-slate-400'} mt-0.5">${n ? T.colorsInStock(n) : T.onOrder}</span>
                 </span>
-                <span class="price ${n && cost ? '' : 'ask'}">${n && cost ? price(cost) : 'Solicită preț'}</span>
+                <span class="price ${n && cost ? '' : 'ask'}">${n && cost ? price(cost) : T.ask}</span>
             </button>`;
         }).join('');
         $('materialList').querySelectorAll('[data-mat]').forEach((el) => el.addEventListener('click', () => {
@@ -229,12 +292,12 @@
         if (mat.shared) {
             // the feed has one photo for every colour of this material
             tiles = inStock.size ? [{ ci: Math.min(...inStock.keys()), pic: mat.c[0], ok: true }] : [{ ci: 0, pic: mat.c[0], ok: false }];
-            $('colorNote').textContent = inStock.size ? `${plural(inStock.size, 'culoare', 'culori')} în stoc. Culoarea exactă o stabilim pe WhatsApp.` : '';
+            $('colorNote').textContent = inStock.size ? T.sharedNote(inStock.size) : '';
         } else {
             // colours the supplier has on only one or two covers show up only for those cars
             const rare = new Set(mat.x || []);
             tiles = mat.c.map((pic, ci) => ({ ci, pic, ok: inStock.has(ci) })).filter((t) => t.ok || !rare.has(t.ci));
-            $('colorNote').textContent = inStock.size ? '' : 'Acest material nu e în stoc pentru mașina ta. Alege culoarea și solicită prețul.';
+            $('colorNote').textContent = inStock.size ? '' : T.noStockNote;
         }
         // same palette as on screen: only move the selection (no flicker, the ring glides over still tiles)
         const gridKey = `${v.id}|${mat.k}|${tiles.map((t) => t.ci + (t.ok ? '+' : '-')).join(',')}`;
@@ -245,8 +308,8 @@
         $('colorGrid').innerHTML = tiles.map((t) => {
             const sel = t.ci === state.color;
             return `<button type="button" class="tile ${t.ok ? 'ok' : 'no'} ${sel ? 'sel' : ''}" data-ci="${t.ci}"
-                title="${t.ok ? 'În stoc' : 'Solicită preț'}" aria-label="Culoarea ${t.ci + 1}${t.ok ? ', în stoc' : ', solicită preț'}">
-                ${t.pic ? `<img src="${esc(thumb(t.pic))}" data-full="${esc(t.pic)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full">` : '<span class="absolute inset-0 flex items-center justify-center text-center text-[10px] leading-tight text-slate-500 px-1">fără poză</span>'}
+                title="${t.ok ? T.tileOk : T.ask}" aria-label="${T.colorAria(t.ci + 1, t.ok)}">
+                ${t.pic ? `<img src="${esc(thumb(t.pic))}" data-full="${esc(t.pic)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src!==this.dataset.full)this.src=this.dataset.full">` : '<span class="absolute inset-0 flex items-center justify-center text-center text-[10px] leading-tight text-slate-500 px-1">' + T.noPhoto + '</span>'}
                 ${t.ok ? '<span class="dot"></span>' : ''}
             </button>`;
         }).join('');
@@ -271,28 +334,29 @@
             img.src = photo;
         }
 
+        const car = `${bn(b.n)} ${m.n}, ${yr(v.y)}${v.d ? ' (' + desc(v.d) + ')' : ''}`;
         if (pick) {
-            const msg = `Bună ziua! Vreau huse din stoc:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}\nCod: ${pick.code}${cost ? `\nPreț: ${cost} lei` : '\nVreau să aflu prețul.'}${photo ? '\nPoza: ' + location.origin + photo : ''}`;
+            const msg = T.msgStock(car, matName(mat), pick.code, cost, photo);
             $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
                 <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0"><div class="font-bold text-slate-900">${esc(mat.n)}</div>
-                    <div class="text-sm ${pick.qty <= 2 ? 'text-amber-600' : 'text-green-700'}">${pick.qty <= 2 ? 'Ultimele bucăți în stoc' : 'În stoc'}</div></div>
-                    <div data-price class="${cost ? 'text-2xl' : 'text-lg'} font-black text-[#F7941E] shrink-0">${cost ? price(cost) : 'Solicită preț'}</div>
+                    <div class="min-w-0"><div class="font-bold text-slate-900">${esc(matName(mat))}</div>
+                    <div class="text-sm ${pick.qty <= 2 ? 'text-amber-600' : 'text-green-700'}">${pick.qty <= 2 ? T.last : T.inStockCap}</div></div>
+                    <div data-price class="${cost ? 'text-2xl' : 'text-lg'} font-black text-[#F7941E] shrink-0">${cost ? price(cost) : T.ask}</div>
                 </div>
                 <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" data-order
-                   class="mt-4 btn-more btn-more--block btn-more--wa"><span class="btn-more__fill" aria-hidden="true"></span><span class="btn-more__label">Comandă pe WhatsApp</span>${ARROWS}</a>
-                <p class="text-xs text-slate-500 mt-3">Livrare din stocul furnizorului: 3–4 săptămâni.</p>
+                   class="mt-4 btn-more btn-more--block btn-more--wa"><span class="btn-more__fill" aria-hidden="true"></span><span class="btn-more__label">${T.order}</span>${ARROWS}</a>
+                <p class="text-xs text-slate-500 mt-3">${T.delivery}</p>
             </div>`;
         } else {
-            const msg = `Bună ziua! Vreau să aflu prețul pentru huse:\nMașina: ${b.n} ${m.n}, ${v.y}${v.d ? ' (' + v.d + ')' : ''}\nMaterial: ${mat.n}${mat.shared || !photo ? '' : '\nCuloarea: ' + location.origin + photo}`;
+            const msg = T.msgAsk(car, matName(mat), mat.shared || !photo ? null : photo);
             $('pickSummary').innerHTML = `<div class="rounded-2xl border border-slate-200 p-4">
                 <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0"><div class="font-bold text-slate-900">${esc(mat.n)}</div>
-                    <div class="text-sm text-slate-500">La comandă, 3–6 săptămâni</div></div>
-                    <div data-price class="text-lg font-black text-[#F7941E] shrink-0">Solicită preț</div>
+                    <div class="min-w-0"><div class="font-bold text-slate-900">${esc(matName(mat))}</div>
+                    <div class="text-sm text-slate-500">${T.onOrderWeeks}</div></div>
+                    <div data-price class="text-lg font-black text-[#F7941E] shrink-0">${T.ask}</div>
                 </div>
                 <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer"
-                   class="mt-4 btn-more btn-more--block btn-more--wa"><span class="btn-more__fill" aria-hidden="true"></span><span class="btn-more__label">Solicită preț pe WhatsApp</span>${ARROWS}</a>
+                   class="mt-4 btn-more btn-more--block btn-more--wa"><span class="btn-more__fill" aria-hidden="true"></span><span class="btn-more__label">${T.askWa}</span>${ARROWS}</a>
             </div>`;
         }
         if (FX()) {
@@ -311,17 +375,17 @@
     async function load() {
         $('loadingState').classList.remove('hidden');
         $('errorState').classList.add('hidden');
-        const slow = setTimeout(() => { const lt = $('loadingText'); (lt.querySelector('.shimmer-text') || lt).textContent = 'Furnizorul răspunde mai greu acum, mai durează puțin...'; }, 6000);
+        const slow = setTimeout(() => { const lt = $('loadingText'); (lt.querySelector('.shimmer-text') || lt).textContent = T.slow; }, 6000);
         const setLive = (t) => { const el = $('liveLabel'); if (FX()) { el.classList.remove('shimmer-text'); FX().swapText(el, t, { align: 'start' }); } else el.textContent = t; };
         try {
             const [tree, cat] = await Promise.all([
                 fetch('/api/stock-tree').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-                fetch('assets/catalog.json').then((r) => r.json()).catch(() => null),
+                fetch('/assets/catalog.json').then((r) => r.json()).catch(() => null),
             ]);
             data = tree;
-            if (cat && cat.brands) for (const b of cat.brands) if (b.logo) logos[b.name] = b.logo;
-            for (const [n, f] of Object.entries(EXTRA_LOGOS)) if (!logos[n]) logos[n] = 'assets/logos/' + f;
-            setLive(data.updated ? 'Stoc actualizat: ' + fmtDate(data.updated) : 'Stoc în timp real');
+            if (cat && cat.brands) for (const b of cat.brands) if (b.logo) logos[b.name] = abs(b.logo);
+            for (const [n, f] of Object.entries(EXTRA_LOGOS)) if (!logos[n]) logos[n] = '/assets/logos/' + f;
+            setLive(data.updated ? T.updated + fmtDate(data.updated) : T.realtime);
             $('loadingState').classList.add('hidden');
             readUrl();
             render();
@@ -329,7 +393,7 @@
             console.error(e);
             $('loadingState').classList.add('hidden');
             $('errorState').classList.remove('hidden');
-            setLive('Stocul nu e disponibil acum');
+            setLive(T.unavailable);
         } finally { clearTimeout(slow); }
     }
     function fmtDate(s) {

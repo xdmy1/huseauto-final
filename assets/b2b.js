@@ -7,6 +7,22 @@
     const FX = () => window.FX;
     const WHATSAPP = '37360607028';
     const DRAFT = 'ah-b2b-draft';
+    const RU = /^ru/i.test(document.documentElement.lang || '');
+    const W = RU ? {
+        head: 'Здравствуйте! Заявка B2B с autohuse.md', dist: 'Хочу стать дистрибьютором AutoHuse.', shop: 'Хочу продавать чехлы AutoHuse в своём магазине.',
+        name: 'Имя', company: 'Компания', town: 'Город', phone: 'Телефон', about: 'О компании',
+        waTitle: 'Сообщение готово в WhatsApp', mailTitle: 'Заявка получена',
+        waText: 'Нажмите «Отправить» в WhatsApp, и мы ответим как можно скорее. <br>Не открылось? <a class="b2b-again-wa" target="_blank" rel="noopener noreferrer">Открыть WhatsApp</a>',
+        mailText: 'Скоро ответим по телефону или в WhatsApp.', sending: 'Отправляем', sendMail: 'Отправить на email',
+        mailFail: 'Email не отправился. Отправьте заявку в WhatsApp.', subject: 'Заявка B2B', from: 'AutoHuse B2B (RU)', type: 'Тип',
+    } : {
+        head: 'Bună ziua! Cerere B2B de pe autohuse.md', dist: 'Vreau să fiu distribuitor AutoHuse.', shop: 'Vreau să vând husele AutoHuse în magazinul meu.',
+        name: 'Nume', company: 'Compania', town: 'Localitate', phone: 'Telefon', about: 'Despre companie',
+        waTitle: 'Mesajul e gata în WhatsApp', mailTitle: 'Am primit cererea',
+        waText: 'Apasă „Trimite” în WhatsApp și îți răspundem cât de repede putem. <br>Nu s-a deschis? <a class="b2b-again-wa" target="_blank" rel="noopener noreferrer">Deschide WhatsApp</a>',
+        mailText: 'Îți răspundem în curând pe telefon sau pe WhatsApp.', sending: 'Se trimite', sendMail: 'Trimite pe email',
+        mailFail: 'Emailul nu a plecat. Trimite cererea pe WhatsApp.', subject: 'Cerere B2B', from: 'AutoHuse B2B', type: 'Tip',
+    };
     const card = form.closest('.b2b-card');
     const fields = Array.from(form.querySelectorAll('.ff'));
     const control = (f) => f.querySelector('input, textarea');
@@ -62,25 +78,23 @@
     sync(); syncSeg(); grow();
 
     function message(d) {
-        const want = d.tip === 'Distribuitor' ? 'Vreau să fiu distribuitor AutoHuse.' : 'Vreau să vând husele AutoHuse în magazinul meu.';
+        const want = d.tip === 'Distribuitor' ? W.dist : W.shop;
         return [
-            'Bună ziua! Cerere B2B de pe autohuse.md',
+            W.head,
             want,
             '',
-            `Nume: ${d.nume.trim()}`,
-            `Compania: ${d.compania.trim()}`,
-            `Localitate: ${d.localitate.trim()}`,
-            `Telefon: ${d.telefon.trim()}`,
-            `Despre companie: ${d.despre.trim()}`,
+            `${W.name}: ${d.nume.trim()}`,
+            `${W.company}: ${d.compania.trim()}`,
+            `${W.town}: ${d.localitate.trim()}`,
+            `${W.phone}: ${d.telefon.trim()}`,
+            `${W.about}: ${d.despre.trim()}`,
         ].join('\n');
     }
 
     function showDone(kind, waUrl) {
         const done = card.querySelector('.b2b-done');
-        done.querySelector('[data-done-title]').textContent = kind === 'wa' ? 'Mesajul e gata în WhatsApp' : 'Am primit cererea';
-        done.querySelector('[data-done-text]').innerHTML = kind === 'wa'
-            ? 'Apasă „Trimite” în WhatsApp și îți răspundem cât de repede putem. <br>Nu s-a deschis? <a class="b2b-again-wa" target="_blank" rel="noopener noreferrer">Deschide WhatsApp</a>'
-            : 'Îți răspundem în curând pe telefon sau pe WhatsApp.';
+        done.querySelector('[data-done-title]').textContent = kind === 'wa' ? W.waTitle : W.mailTitle;
+        done.querySelector('[data-done-text]').innerHTML = kind === 'wa' ? W.waText : W.mailText;
         const again = done.querySelector('.b2b-again-wa');
         if (again) again.href = waUrl;
         card.classList.add('sent');
@@ -137,18 +151,18 @@
         const label = btn.querySelector('.b2b-mail-text');
         const buttons = form.querySelectorAll('button[type="submit"]');
         buttons.forEach((b) => { b.disabled = true; });
-        if (FX()) FX().swapText(label, 'Se trimite <span class="dots"><i></i><i></i><i></i></span>', { html: true });
+        if (FX()) FX().swapText(label, W.sending + ' <span class="dots"><i></i><i></i><i></i></span>', { html: true });
         try {
             const payload = {
                 access_key: d.access_key,
-                subject: `Cerere B2B: ${d.compania.trim()} (${d.localitate.trim()})`,
-                from_name: 'AutoHuse B2B',
-                Tip: d.tip,
-                Nume: d.nume.trim(),
-                Compania: d.compania.trim(),
-                Localitate: d.localitate.trim(),
-                Telefon: d.telefon.trim(),
-                'Despre companie': d.despre.trim(),
+                subject: `${W.subject}: ${d.compania.trim()} (${d.localitate.trim()})`,
+                from_name: W.from,
+                [W.type]: d.tip,
+                [W.name]: d.nume.trim(),
+                [W.company]: d.compania.trim(),
+                [W.town]: d.localitate.trim(),
+                [W.phone]: d.telefon.trim(),
+                [W.about]: d.despre.trim(),
                 message: text,
             };
             const [r] = await Promise.all([
@@ -162,12 +176,12 @@
             console.error(err);
             if (FX()) {
                 FX().shake(btn);
-                FX().toast('Emailul nu a plecat. Trimite cererea pe WhatsApp.', { type: 'error' });
+                FX().toast(W.mailFail, { type: 'error' });
             }
         } finally {
             busy = false;
             buttons.forEach((b) => { b.disabled = false; });
-            if (FX()) FX().swapText(label, 'Trimite pe email'); else label.textContent = 'Trimite pe email';
+            if (FX()) FX().swapText(label, W.sendMail); else label.textContent = W.sendMail;
         }
     });
 })();

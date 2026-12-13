@@ -13,6 +13,19 @@
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     root.classList.add('fx');
+    // interface words: Romanian by default, Russian on the /ru/ pages
+    const RU = /^ru/i.test(root.lang || '');
+    const W = RU ? {
+        menu: 'Меню', toasts: 'Уведомления', phone: 'Телефон', contact: 'Связаться с нами', liked: 'Вам нравится', like: 'Нравится',
+        copyFail: 'Не удалось скопировать. Скопируйте вручную.', copied: 'Скопировано', clear: 'Очистить поиск',
+        sending: 'Отправляем', send: 'Отправить', sent: 'Отправлено', notSent: 'Не отправлено',
+        thanks: 'Спасибо! Скоро ответим.', failed: 'Сообщение не отправилось. Напишите нам в WhatsApp.', hello: 'Здравствуйте! ', question: 'Здравствуйте! У меня вопрос.',
+    } : {
+        menu: 'Meniu', toasts: 'Notificări', phone: 'Telefon', contact: 'Contactează-ne', liked: 'Îți place', like: 'Îmi place',
+        copyFail: 'Nu am putut copia. Încearcă manual.', copied: 'Copiat', clear: 'Șterge căutarea',
+        sending: 'Se trimite', send: 'Trimite', sent: 'Trimis', notSent: 'Nu s-a trimis',
+        thanks: 'Mulțumim! Îți răspundem în curând.', failed: 'Mesajul nu a plecat. Scrie-ne direct pe WhatsApp.', hello: 'Bună ziua! ', question: 'Bună ziua! Am o întrebare.',
+    };
 
     const PHONE = '+37360607028';
     const ICON = {
@@ -126,11 +139,11 @@
             pill.className = 'fx-pill';
             links.prepend(pill);
             let shown = false;
-            const page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
-            $$('a', links).forEach((a) => {
-                const href = (a.getAttribute('href') || '').replace(/^\.?\//, '');
-                const target = href === '' ? 'index' : href.replace(/\.html$/, '');
-                if (target === page) a.classList.add('is-here');
+            const here = (u) => u.replace(/index\.html$/, '').replace(/\.html$/, '');
+            const page = here(location.pathname);
+            $$(':scope > a', links).forEach((a) => {
+                const url = new URL(a.getAttribute('href') || '', location.href);
+                if (!url.hash && url.origin === location.origin && here(url.pathname) === page) a.classList.add('is-here');
                 a.addEventListener('mouseenter', () => {
                     if (!shown) pill.classList.add('instant');
                     pill.style.width = a.offsetWidth + 'px';
@@ -152,7 +165,7 @@
         if (!btn || !menu) return;
         const nav = btn.closest('nav') || doc.body;
         btn.innerHTML = '<span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>';
-        btn.setAttribute('aria-label', 'Meniu');
+        btn.setAttribute('aria-label', W.menu);
         btn.setAttribute('aria-controls', 'mobileMenu');
         btn.setAttribute('aria-expanded', 'false');
         menu.classList.remove('hidden', 'border-t');
@@ -204,7 +217,7 @@
         if (!toastWrap) {
             toastWrap = doc.createElement('section');
             toastWrap.className = 'fx-toasts';
-            toastWrap.setAttribute('aria-label', 'Notificări');
+            toastWrap.setAttribute('aria-label', W.toasts);
             toastWrap.setAttribute('aria-live', 'polite');
             doc.body.appendChild(toastWrap);
             toastWrap.addEventListener('mouseenter', () => { expanded = true; layoutToasts(); toasts.forEach(pauseTimer); });
@@ -260,7 +273,7 @@
         const pick = (label, fallback) => (old && old.querySelector(`a[aria-label="${label}"]`)?.getAttribute('href')) || fallback;
         const items = [
             { href: pick('WhatsApp', 'https://wa.me/37360607028'), label: 'WhatsApp', icon: `<span class="wa">${ICON.wa}</span>`, ext: true },
-            { href: 'tel:' + PHONE, label: 'Telefon', icon: ICON.phone },
+            { href: 'tel:' + PHONE, label: W.phone, icon: ICON.phone },
             { href: pick('Instagram', 'https://www.instagram.com/autohusemd/'), label: 'Instagram', icon: ICON.ig, ext: true },
             { href: pick('TikTok', 'https://www.tiktok.com/@autohusemd'), label: 'TikTok', icon: ICON.tt, ext: true },
         ];
@@ -278,7 +291,7 @@
                 </filter></defs></svg>
             <div class="fab-goo" aria-hidden="true"><span></span>${items.map((_, i) => `<span class="sm" style="--i:${i + 1}"></span>`).join('')}</div>
             <div id="fabItems">${items.map((it, i) => `<a class="fab-item" style="--i:${i + 1}" href="${esc(it.href)}" tabindex="-1" aria-label="${esc(it.label)}"${it.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${it.icon}<span class="fab-label" aria-hidden="true">${esc(it.label)}</span></a>`).join('')}</div>
-            <button class="fab-main" type="button" aria-expanded="false" aria-controls="fabItems" aria-label="Contactează-ne">${ICON.chat}${ICON.close}<span class="fab-dot" aria-hidden="true"></span></button>`;
+            <button class="fab-main" type="button" aria-expanded="false" aria-controls="fabItems" aria-label="${W.contact}">${ICON.chat}${ICON.close}<span class="fab-dot" aria-hidden="true"></span></button>`;
         doc.body.appendChild(fab);
         const main = $('.fab-main', fab);
         const set = (open) => {
@@ -507,7 +520,7 @@
         const burst = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45}deg;--c:${i % 2 ? '#F7941E' : '#ef4444'}"></i>`).join('');
         const setLike = (btn, on, src) => {
             btn.setAttribute('aria-pressed', String(on));
-            btn.setAttribute('aria-label', on ? 'Îți place' : 'Îmi place');
+            btn.setAttribute('aria-label', on ? W.liked : W.like);
             btn.classList.remove('pop');
             if (on) { void btn.offsetWidth; btn.classList.add('pop'); }
             likes = likes.filter((x) => x !== src);
@@ -521,7 +534,7 @@
             btn.className = 'like';
             btn.innerHTML = ICON.heart + `<span class="burst" aria-hidden="true">${burst}</span>`;
             btn.setAttribute('aria-pressed', String(likes.includes(src)));
-            btn.setAttribute('aria-label', likes.includes(src) ? 'Îți place' : 'Îmi place');
+            btn.setAttribute('aria-label', likes.includes(src) ? W.liked : W.like);
             btn.addEventListener('click', (e) => { e.stopPropagation(); setLike(btn, btn.getAttribute('aria-pressed') !== 'true', src); });
             btn.addEventListener('pointerdown', (e) => e.stopPropagation());
             c.appendChild(btn);
@@ -634,11 +647,11 @@
             if (!b.querySelector('svg')) b.innerHTML = ICON.copy + ICON.copied;
             b.addEventListener('click', async () => {
                 const ok = await copyText(b.dataset.copy);
-                if (!ok) { toast('Nu am putut copia. Încearcă manual.', { type: 'error' }); return; }
+                if (!ok) { toast(W.copyFail, { type: 'error' }); return; }
                 b.classList.add('copied');
                 clearTimeout(b._t);
                 b._t = setTimeout(() => b.classList.remove('copied'), 1700);
-                toast(b.dataset.copyMsg || 'Copiat', { type: 'info', duration: 2600 });
+                toast(b.dataset.copyMsg || W.copied, { type: 'info', duration: 2600 });
             });
         });
     }
@@ -731,7 +744,7 @@
         const btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'search-clear';
-        btn.setAttribute('aria-label', 'Șterge căutarea');
+        btn.setAttribute('aria-label', W.clear);
         btn.innerHTML = ICON.x;
         wrap.appendChild(btn);
         const sync = () => wrap.classList.toggle('has-text', input.value.length > 0);
@@ -818,7 +831,7 @@
             busy = true;
             btn.disabled = true;
             const w0 = btn.offsetWidth;
-            setLabel('Se trimite <span class="dots"><i></i><i></i><i></i></span>');
+            setLabel(W.sending + ' <span class="dots"><i></i><i></i><i></i></span>');
             const data = Object.fromEntries(new FormData(form));
             delete data.botcheck;
             try {
@@ -834,29 +847,29 @@
                 void btn.offsetWidth;
                 btn.classList.add('done');
                 btn.style.width = btn.offsetHeight + 'px';
-                btn.setAttribute('aria-label', 'Trimis');
+                btn.setAttribute('aria-label', W.sent);
                 setTimeout(() => { const r2 = btn.getBoundingClientRect(); confetti(r2.left + r2.width / 2, r2.top + r2.height / 2, { count: 120 }); }, 320);
                 await Promise.all($$('input[type="text"], input[type="email"], input[type="tel"]', form).map((i) => dissolve(i)));
                 form.reset();
-                toast('Mulțumim! Îți răspundem în curând.', { type: 'success' });
+                toast(W.thanks, { type: 'success' });
                 await sleep(2600);
                 btn.classList.remove('done');
                 btn.style.width = w0 + 'px';
-                setLabel('Trimite');
+                setLabel(W.send);
                 await sleep(560);
                 btn.style.width = '';
                 btn.removeAttribute('aria-label');
             } catch (err) {
                 console.error(err);
                 shake(btn);
-                setLabel('Nu s-a trimis');
+                setLabel(W.notSent);
                 const q = (data.question || '').trim();
-                toast('Mesajul nu a plecat. Scrie-ne direct pe WhatsApp.', {
+                toast(W.failed, {
                     type: 'error',
-                    action: { label: 'WhatsApp', href: 'https://wa.me/37360607028?text=' + encodeURIComponent(q ? 'Bună ziua! ' + q : 'Bună ziua! Am o întrebare.') },
+                    action: { label: 'WhatsApp', href: 'https://wa.me/37360607028?text=' + encodeURIComponent(q ? W.hello + q : W.question) },
                 });
                 await sleep(2400);
-                setLabel('Trimite');
+                setLabel(W.send);
             } finally {
                 busy = false;
                 btn.disabled = false;

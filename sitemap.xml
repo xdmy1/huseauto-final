@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.autohuse.md/</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/lucrari.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/lucrari.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/lucrari.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/lucrari.html"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/ru/lucrari.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/lucrari.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/lucrari.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/lucrari.html"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/despre.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/despre.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/despre.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/despre.html"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/ru/despre.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/despre.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/despre.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/despre.html"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/b2b.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/b2b.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/b2b.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/b2b.html"/>
+  </url>
+  <url>
+    <loc>https://www.autohuse.md/ru/b2b.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://www.autohuse.md/b2b.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.autohuse.md/ru/b2b.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.autohuse.md/b2b.html"/>
+  </url>
+</urlset>
